@@ -361,8 +361,25 @@ def footnote_html(fns):
     return f'<section class="footnotes note-block"><h2>注釋</h2><ol>{items}</ol></section>'
 
 
+# 原文校正：同一人連續說話被誤斷為兩段引號者，去掉中間的「」「」
+# (檔案, 前文, 後文)：把「前文」」(批語)「後文」合為一句
+QUOTE_FIXES = [
+    ("14.json", "我再坐一坐兒。", "好狠心的嫂子！"),        # 第十二回
+    ("18.json", "還不會用人？", "偏你又怕他不在行了。"),      # 第十六回
+    ("21.json", "還有知識。", "等我化成一股輕煙"),            # 第十九回
+    ("24.json", "這一齣戲熱鬧不熱鬧。", "是一套北《點絳唇》"),  # 第二十二回
+    ("24.json", "我原是給你們取笑的，", "拿我比戲子取笑。"),    # 第二十二回
+]
+
+
 def load(n):
-    return load_path(SRC / f"{n:02d}.json")
+    wt = load_path(SRC / f"{n:02d}.json")
+    for name, a, b in QUOTE_FIXES:
+        if name == f"{n:02d}.json":
+            t = r"((?:\{\{~~?\|[^{}]*\}\})*)"
+            wt, k = re.subn(re.escape(a) + t + "」" + t + "「" + re.escape(b), a + r"\1\2" + b, wt)
+            assert k == 1, (name, a)
+    return wt
 
 
 def load_path(path):
