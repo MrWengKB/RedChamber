@@ -61,17 +61,32 @@ a { color: inherit; }
   border-bottom-color: var(--rule);
   box-shadow: 0 8px 14px -12px rgba(80, 60, 40, .35);
 }
-.bar-in { max-width: min(1120px, 78vw); margin: 0 auto; padding: .4rem 0 0; }
-.bar .pager { margin: .3rem 0 .4rem; }
+.bar-in { max-width: min(1120px, 78vw); margin: 0 auto; }
+.bar .pager { margin: 0; padding: .5rem 0; border-bottom: 1px solid var(--rule); }
+.pager .mid { display: inline-flex; gap: 1.6rem; align-items: center; }
+.tg-wrap { position: relative; }
+.tg-open { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
+.tg-open:hover, .tg-wrap.open .tg-open { color: var(--ink); }
 .toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem .9rem;
-  align-items: center;
-  padding: .2rem 0 .4rem;
-  border-bottom: 1px solid var(--rule);
-  font-size: 16px;
+  display: none;
+  position: absolute;
+  top: calc(100% + .5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  flex-direction: column;
+  gap: .45rem;
+  min-width: 11em;
+  padding: .8rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+  font-size: 17px;
+  white-space: nowrap;
 }
+.tg-wrap.open .toggles { display: flex; }
+.tg-btns { display: flex; gap: .5rem; margin-top: .3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
 .tg { display: inline-flex; align-items: center; gap: .3rem; cursor: pointer; user-select: none; }
 .tg input { accent-color: currentColor; width: 1.05em; height: 1.05em; margin: 0; cursor: pointer; }
 .tg span { color: var(--ink); }
@@ -178,9 +193,8 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
   main { max-width: none; }
   .bar-in { max-width: none; padding-left: .9rem; padding-right: .9rem; }
   .top .home img { height: 32px; }
-  .toggles { font-size: 14px; gap: .2rem .6rem; }
-  .tg-all { font-size: 12px; padding: 0 .4rem; }
-  .bar .pager { font-size: 16px; margin: .2rem 0 .3rem; }
+  .bar .pager { font-size: 16px; }
+  .pager .mid { gap: 1rem; }
   main { padding: 1rem .9rem 2rem; }
   .toc a { flex-direction: column; gap: 0; }
 }
@@ -238,3 +252,11 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
   .toc-list .hui { font-size: 15px; }
 }
 .text h1 .ht .ln { display: block; }
+.tg.ed-jiaxu span { color: var(--ed-jiaxu); }
+.tg.ed-jimao span { color: var(--ed-jimao); }
+.tg.ed-gengchen span { color: var(--ed-gengchen); }
+.tg.ed-mengfu span { color: var(--ed-mengfu); }
+.tg.ed-qixu span { color: var(--ed-qixu); }
+.tg.ed-other span { color: var(--ed-other); }
+.tg.tg-note span { color: var(--note); }
+.tg input:not(:checked) + span { opacity: .5; }

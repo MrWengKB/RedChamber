@@ -103,3 +103,14 @@
     bar.classList.toggle('stuck', !es[0].isIntersecting);
   }).observe(sentinel);
 })();
+
+// 「批語 ▾」下拉開關
+(function () {
+  var wrap = document.querySelector('.tg-wrap');
+  if (!wrap) return;
+  var btn = wrap.querySelector('.tg-open');
+  function set(open) { wrap.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(!wrap.classList.contains('open')); });
+  document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();

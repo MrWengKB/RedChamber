@@ -311,7 +311,10 @@ def toggles():
         for k, name, _ in EDITIONS
     )
     items += '<label class="tg tg-note"><input type="checkbox" data-ed="note" checked><span>校注</span></label>'
-    return f'<div class="toggles" role="group" aria-label="批語開關">{items}<button type="button" class="tg-all" data-all="1">全開</button><button type="button" class="tg-all" data-all="0">全關</button></div>'
+    return ('<span class="tg-wrap"><button type="button" class="tg-open" aria-expanded="false">批語 ▾</button>'
+            f'<div class="toggles" role="group" aria-label="批語開關">{items}'
+            '<div class="tg-btns"><button type="button" class="tg-all" data-all="1">全開</button>'
+            '<button type="button" class="tg-all" data-all="0">全關</button></div></div></span>')
 
 
 def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True, topnav=""):
@@ -331,9 +334,9 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True, 
 </head>
 <body data-root="{prefix}">
 {('<header class="top"><a class="home" href="' + prefix + 'index.html"><img src="' + prefix + 'img/title.svg" alt="脂硯齋重評石頭記"></a></header>') if logo else ""}
-{('<div class="bar-sentinel"></div><div class="bar"><div class="bar-in">' + (toggles() if with_toggles else "") + topnav + '</div></div>') if (with_toggles or topnav) else ""}
+{('<div class="bar-sentinel"></div><div class="bar"><div class="bar-in">' + topnav.replace("<!--CTRL-->", toggles() if with_toggles else "") + '</div></div>') if topnav else ""}
 <main>
-{body}
+{body.replace("<!--CTRL-->", "")}
 </main>
 <footer class="foot">
 <p>正文及批語錄自<a href="https://zh.wikisource.org/wiki/%E8%84%82%E7%A1%AF%E9%BD%8B%E9%87%8D%E8%A9%95%E7%9F%B3%E9%A0%AD%E8%A8%98">維基文庫《脂硯齋重評石頭記》</a>，依 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant">CC BY-SA 4.0</a> 授權使用。</p>
@@ -375,7 +378,7 @@ def couplet(title):
 def pager(prev, nxt, prefix):
     a = f'<a href="{prev[0]}">← {prev[1]}</a>' if prev else "<span></span>"
     b = f'<a href="{nxt[0]}">{nxt[1]} →</a>' if nxt else "<span></span>"
-    return f'<nav class="pager">{a}<a href="{prefix}index.html" class="toc-open">目錄 ▾</a>{b}</nav>'
+    return f'<nav class="pager">{a}<span class="mid"><a href="{prefix}index.html" class="toc-open">目錄 ▾</a><!--CTRL--></span>{b}</nav>'
 
 
 def main():
