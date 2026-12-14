@@ -314,7 +314,7 @@ def toggles():
     return f'<div class="toggles" role="group" aria-label="批語開關">{items}<button type="button" class="tg-all" data-all="1">全開</button><button type="button" class="tg-all" data-all="0">全關</button></div>'
 
 
-def page(title, body, prefix="", nav="", with_toggles=True, desc=""):
+def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True):
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -331,7 +331,7 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc=""):
 </head>
 <body data-root="{prefix}">
 <header class="top">
-<a class="home" href="{prefix}index.html">脂硯齋重評石頭記</a>
+{('<a class="home" href="' + prefix + 'index.html"><img src="' + prefix + 'img/title.svg" alt="脂硯齋重評石頭記"></a>') if logo else "<span></span>"}
 <a class="toc-open top-toc" href="{prefix}index.html">目錄 ▾</a>
 </header>
 {toggles() if with_toggles else ""}
@@ -341,6 +341,7 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc=""):
 <footer class="foot">
 <p>正文及批語錄自<a href="https://zh.wikisource.org/wiki/%E8%84%82%E7%A1%AF%E9%BD%8B%E9%87%8D%E8%A9%95%E7%9F%B3%E9%A0%AD%E8%A8%98">維基文庫《脂硯齋重評石頭記》</a>，依 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant">CC BY-SA 4.0</a> 授權使用。</p>
 <p>聲明：「怡紅快綠」背景圖由站長指引 ChatGPT 生成。</p>
+<p>題圖取自維基文庫，字為胡適所題。</p>
 </footer>
 <script src="{prefix}js/toc.js"></script>
 <script src="{prefix}js/main.js"></script>
@@ -465,7 +466,7 @@ def main():
         for i, hui, t in chapters
     )
     body = f"""<section class="intro">
-<h1>脂硯齋重評石頭記</h1>
+<h1><img class="title-img" src="img/title.svg" alt="脂硯齋重評石頭記"></h1>
 <p class="byline">曹雪芹　著　·　脂硯齋　評</p>
 <p>本站匯集《脂硯齋重評石頭記》庚辰本、己卯本、甲戌本之正文與脂批，並收蒙府、戚序等本批語。三本所缺之第六十四、六十七回及第二十二回未完部分，以其他脂本配補。文本據維基文庫整理。</p>
 <p>正文以黑色顯示；各本批語以不同顏色區分，可於每頁上方開關。批語前以方頭括號標明位置：【眉】眉批、【側】側批、【夾】雙行夾批、【回前】回前總批、【回末】回末總批、【批】位置未詳。</p>
@@ -479,7 +480,7 @@ def main():
 <ol class="chapters">{appx_toc}</ol>
 </nav>"""
     (ROOT / "index.html").write_text(
-        page("脂硯齋重評石頭記", body, with_toggles=False,
+        page("脂硯齋重評石頭記", body, with_toggles=False, logo=False,
              desc="《脂硯齋重評石頭記》八十回正文及甲戌、己卯、庚辰、蒙府、戚序諸本脂批，分色顯示，可開關。"),
         encoding="utf-8")
 

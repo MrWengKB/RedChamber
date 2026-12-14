@@ -53,7 +53,9 @@ a { color: inherit; }
   padding: .8rem 1.5rem;
   border-bottom: 1px solid var(--rule);
 }
-.top .home { font-size: 20px; font-weight: 700; text-decoration: none; letter-spacing: .1em; }
+.top .home { display: block; line-height: 0; }
+.top .home img { height: 30px; width: auto; }
+.intro h1 .title-img { width: min(680px, 88vw); height: auto; }
 
 /* 批語開關列 */
 .toggles {
