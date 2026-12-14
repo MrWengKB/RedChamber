@@ -95,6 +95,7 @@ def parse_label(label):
 
 
 HOLD = []
+LAST = {"eds": ["other"]}
 STATS = {"comments": 0, "unlabelled": 0, "by_ed": {}}
 UNLABELLED_SAMPLES = []
 
@@ -131,6 +132,7 @@ def render_comment_block(inner):
                 UNLABELLED_SAMPLES.append(text[:40])
         for e in eds:
             STATS["by_ed"][e] = STATS["by_ed"].get(e, 0) + 1
+        LAST["eds"] = eds
         out.append(
             f'<span class="c ed-{eds[0]}" data-eds="{" ".join(eds)}">'
             f'<span class="mk">【{p}】</span>{text}</span>'
@@ -138,16 +140,40 @@ def render_comment_block(inner):
     return "".join(out)
 
 
+OPEN = {"eds": None}  # 跨模板未閉合的【…】（維基文庫有時把一條長批拆在幾個模板裡）
+
+
+def cont_span(text, eds):
+    STATS["comments"] += 0
+    return f'<span class="c ed-{eds[0]}" data-eds="{" ".join(eds)}">{text}</span>'
+
+
 def render_comment_template(content):
-    """{{~|...}} 內容：可能是若干【…】，也可能是無括號的文字。"""
-    parts = re.split(r"(【[^【】]*】)", content)
+    """{{~|...}} 內容：可能是若干【…】、未閉合的【…、上一模板批語的延續，或無括號的文字。"""
     out = []
-    for part in parts:
-        if part.startswith("【") and part.endswith("】"):
-            out.append(render_comment_block(part[1:-1]))
+    buf = None
+    for part in re.split(r"(【|】)", content):
+        if part == "【":
+            buf = ""
+            OPEN["eds"] = None
+        elif part == "】":
+            if buf is not None:
+                out.append(render_comment_block(buf))
+                buf = None
+            OPEN["eds"] = None
+        elif buf is not None:
+            buf += part
+        elif OPEN["eds"]:
+            if part.strip():
+                out.append(cont_span(part, OPEN["eds"]))
+        elif part.strip().startswith(("（", "(")):
+            out.append(f'<span class="note">{part.strip()}</span>')  # 整理者校記
         elif part.strip():
             # 無版本標記的批語模板（如第四回甲戌本回前「題曰」詩）
             out.append(f'<span class="c ed-other plain" data-eds="other">{part}</span>')
+    if buf is not None:
+        out.append(render_comment_block(buf))
+        OPEN["eds"] = LAST["eds"]
     return "".join(out)
 
 
@@ -167,6 +193,7 @@ def strip_header(wt):
 
 
 def convert(wt, footnotes, chapter_title=None):
+    OPEN["eds"] = None
     wt = re.sub(r"==\s*注[释釋]\s*==", "", wt)
     wt = re.sub(r"<references\s*/>", "", wt)
     wt = re.sub(r"\{\{Footer\}\}", "", wt)
@@ -212,14 +239,28 @@ def convert(wt, footnotes, chapter_title=None):
         wt = re.sub(r"\{\{([^{}]*)\}\}", tmpl, wt)
 
     # 模板外的【…】批語（如凡例）
+    # 模板外的【…】批語（如凡例）。無標籤的段落視為上一段批語的延續（同版本，不重複位置標記）
+    last = {}
+
     def bare(m):
         inner = m.group(1)
-        if SEG_START.match(inner) and parse_label(SEG_START.match(inner).group(1)):
+        inner = re.sub(r"\n:+", "\n", inner)
+        inner = re.sub(r"^(庚辰批語)　", r"\1：", inner)
+        sm = SEG_START.match(inner)
+        lab = parse_label(sm.group(1)) if sm else None
+        if lab:
+            eds, _ = lab
+            last["eds"] = sorted(eds, key=ED_ORDER.index)
             HOLD.append(render_comment_block(inner))
-            return f"\x00{len(HOLD)-1}\x00"
-        return m.group(0)
+        elif last:
+            eds = last["eds"]
+            STATS["comments"] += 1
+            HOLD.append(f'<span class="c ed-{eds[0]}" data-eds="{" ".join(eds)}">{inner}</span>')
+        else:
+            return m.group(0)
+        return f"\x00{len(HOLD)-1}\x00"
 
-    wt = re.sub(r"【([^【】<>\x00]*)】", bare, wt)
+    wt = re.sub(r"【([^【】]*)】", bare, wt)
 
     wt = re.sub(r"'''(.*?)'''", r"<strong>\1</strong>", wt)
     wt = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", wt)
@@ -252,7 +293,9 @@ def convert(wt, footnotes, chapter_title=None):
             cls = ' class="cp"'
         out.append(f"<p{cls}>{s}</p>")
     res = "\n".join(out)
-    return re.sub(r"\x00(\d+)\x00", lambda m: HOLD[int(m.group(1))].replace("\n", "<br>"), res)
+    while "\x00" in res:
+        res = re.sub(r"\x00(\d+)\x00", lambda m: HOLD[int(m.group(1))].replace("\n", "<br>"), res)
+    return res
 
 
 # ---------------------------------------------------------------- 頁面
