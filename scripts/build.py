@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+"""從維基文庫原始碼（source/*.json）生成《脂硯齋重評石頭記》靜態網站。
+
+用法： python3 scripts/build.py
+原始碼由 scripts/fetch.py 下載到 source/。
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "source"
+GA_ID = "G-LVJJ4GY9FC"
+
+CN_NUM = "一二三四五六七八九"
+
+
+def cn(n):
+    """1..120 -> 一 .. 一百二十"""
+    if n == 100:
+        return "一百"
+    if n > 100:
+        r = n - 100
+        return "一百" + ("零" + cn(r) if r < 10 else ("一" if r < 20 else "") + cn(r))
+    if n < 10:
+        return CN_NUM[n - 1]
+    t, u = divmod(n, 10)
+    s = ("" if t == 1 else CN_NUM[t - 1]) + "十"
+    return s + (CN_NUM[u - 1] if u else "")
+
+
+# ---------------------------------------------------------------- 版本與位置
+
+EDITIONS = [
+    # key, 名稱, 識別字（長者在前）
+    ("jiaxu", "甲戌本", ["甲戌", "甲"]),
+    ("jimao", "己卯本", ["己卯", "已卯", "己"]),
+    ("gengchen", "庚辰本", ["庚辰", "庚", "辰"]),
+    ("mengfu", "蒙府本", ["蒙府", "蒙"]),
+    ("qixu", "戚序本", ["戚序", "戚本", "戚", "有正"]),
+    ("other", "他本／未詳", ["夢稿", "夢", "楊", "覺", "舒", "列", "靖", "鄭", "該", "脂"]),
+]
+ED_ORDER = [k for k, _, _ in EDITIONS]
+ED_TOKENS = sorted(
+    [(tok, key) for key, _, toks in EDITIONS for tok in toks], key=lambda x: -len(x[0])
+)
+
+POSITIONS = [
+    # 識別字, 顯示標記
+    ("墨筆眉批", "眉"), ("眉批", "眉"), ("眉", "眉"),
+    ("側批", "側"), ("侧批", "側"), ("旁批", "側"), ("側", "側"), ("侧", "側"),
+    ("雙行夾批", "夾"), ("行夾批", "夾"), ("夾批", "夾"), ("夹批", "夾"), ("雙", "夾"), ("夾", "夾"), ("夹", "夾"),
+    ("回前總批", "回前"), ("回前總評", "回前"), ("回前批", "回前"),
+    ("回前詩", "回前詩"), ("回前詞", "回前詞"), ("回前", "回前"),
+    ("回末總批", "回末"), ("回末總評", "回末"), ("回後總評", "回末"), ("回末", "回末"), ("回尾", "回末"),
+    ("總批", "總"), ("總評", "總"),
+    ("墨批", "批"), ("批語", "批"), ("批", "批"),
+]
+POS_TOKENS = sorted(POSITIONS, key=lambda x: -len(x[0]))
+
+LABEL_CHARS = set("".join(t for t, _ in ED_TOKENS) + "".join(t for t, _ in POS_TOKENS) + "、，,本前 　")
+SEG_START = re.compile(r"(?:^|(?<=[。！？」』\]］】）)…\s]))\s*([^：:【】。！？「」<>]{1,16}?)[：:]")
+
+
+def parse_label(label):
+    """回傳 (editions[], position) 或 None。"""
+    lab = re.sub(r"\s+", "", label)
+    if not lab or any(ch not in LABEL_CHARS for ch in lab):
+        return None
+    eds, pos = [], None
+    i = 0
+    while i < len(lab):
+        for tok, key in ED_TOKENS:
+            if lab.startswith(tok, i):
+                if key not in eds:
+                    eds.append(key)
+                i += len(tok)
+                break
+        else:
+            for tok, p in POS_TOKENS:
+                if lab.startswith(tok, i):
+                    pos = pos or p
+                    i += len(tok)
+                    break
+            else:
+                if lab[i] in "、，,本前":
+                    i += 1
+                else:
+                    return None
+    if not eds:
+        return None
+    return eds, pos or "批"
+
+
+HOLD = []
+STATS = {"comments": 0, "unlabelled": 0, "by_ed": {}}
+UNLABELLED_SAMPLES = []
+
+
+def render_comment_block(inner):
+    """inner: 方頭括號內的文字（可能含多版本多段）。回傳 HTML。"""
+    # 標籤後附有校注者（如「甲戌墨筆眉批〔…〕：」），把校注移到冒號後
+    inner = re.sub(r'^([^：:<]{1,16})(<span class="note">.*?</span>)[：:]', r"\1：\2", inner)
+    inner = re.sub(r"^(庚辰批語)　", r"\1：", inner)
+    # 找出段落起點
+    segs = []
+    pos = 0
+    starts = []
+    for m in SEG_START.finditer(inner):
+        if parse_label(m.group(1)) is not None:
+            starts.append(m)
+    if not starts or starts[0].start() > 0 and inner[: starts[0].start()].strip():
+        # 開頭沒有可辨識的標籤
+        head_end = starts[0].start() if starts else len(inner)
+        segs.append((["other"], "批", inner[:head_end].strip(), True))
+    for k, m in enumerate(starts):
+        end = starts[k + 1].start() if k + 1 < len(starts) else len(inner)
+        eds, p = parse_label(m.group(1))
+        eds = sorted(eds, key=ED_ORDER.index)
+        segs.append((eds, p, inner[m.end():end].strip(), False))
+    out = []
+    for eds, p, text, unl in segs:
+        if not text:
+            continue
+        STATS["comments"] += 1
+        if unl:
+            STATS["unlabelled"] += 1
+            if len(UNLABELLED_SAMPLES) < 40:
+                UNLABELLED_SAMPLES.append(text[:40])
+        for e in eds:
+            STATS["by_ed"][e] = STATS["by_ed"].get(e, 0) + 1
+        out.append(
+            f'<span class="c ed-{eds[0]}" data-eds="{" ".join(eds)}">'
+            f'<span class="mk">【{p}】</span>{text}</span>'
+        )
+    return "".join(out)
+
+
+def render_comment_template(content):
+    """{{~|...}} 內容：可能是若干【…】，也可能是無括號的文字。"""
+    parts = re.split(r"(【[^【】]*】)", content)
+    out = []
+    for part in parts:
+        if part.startswith("【") and part.endswith("】"):
+            out.append(render_comment_block(part[1:-1]))
+        elif part.strip():
+            # 無版本標記的批語模板（如第四回甲戌本回前「題曰」詩）
+            out.append(f'<span class="c ed-other plain" data-eds="other">{part}</span>')
+    return "".join(out)
+
+
+# ---------------------------------------------------------------- 維基語法
+
+def strip_header(wt):
+    m = re.match(r"\s*\{\{header(.*?)\n\}\}", wt, re.S)
+    section = ""
+    if m:
+        sm = re.search(r"\|\s*section\s*=\s*(.*)", m.group(1))
+        if sm:
+            section = sm.group(1).strip()
+        wt = wt[m.end():]
+    section = re.sub(r"-\{(.*?)\}-", r"\1", section)
+    section = re.sub(r"\{\{~+\|[^{}]*\}\}", "", section)
+    return wt, re.sub(r"'''", "", section).strip()
+
+
+def convert(wt, footnotes, chapter_title=None):
+    wt = re.sub(r"==\s*注[释釋]\s*==", "", wt)
+    wt = re.sub(r"<references\s*/>", "", wt)
+    wt = re.sub(r"\{\{Footer\}\}", "", wt)
+    wt = re.sub(r'<font style="display:none">.*?</font>', "", wt, flags=re.S)
+    wt = re.sub(r"<!--.*?-->", "", wt, flags=re.S)
+    wt = re.sub(r"-\{(.*?)\}-", r"\1", wt)                      # 繁簡轉換標記
+    wt = re.sub(r"\[\[(?:File|Image|文件)(?::|%3A)[^\]]*\]\]", "", wt)  # 掃描頁連結
+    wt = re.sub(r"<poem[^>]*>", "<poem>", wt)
+    wt = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", wt)
+
+    # <ref> 注釋
+    def ref(m):
+        footnotes.append(m.group(1).strip())
+        n = len(footnotes)
+        return f'<sup class="fn"><a href="#fn{n}" id="fr{n}">{n}</a></sup>'
+
+    wt = re.sub(r"<ref[^>/]*>(.*?)</ref>", ref, wt, flags=re.S)
+    wt = re.sub(r"<ref[^>]*/>", "", wt)
+
+    # 由內而外處理模板
+    def tmpl(m):
+        body = m.group(1)
+        name, _, arg = body.partition("|")
+        name = name.strip()
+        if name == "gap":
+            return "　　"
+        if name in ("~", "~~"):
+            HOLD.append(render_comment_template(arg))
+            return f"\x00{len(HOLD)-1}\x00"
+        if name == "*":
+            return f'<span class="note">〔{arg}〕</span>'
+        if name == "另":
+            return arg.split("|")[0]
+        if name == "center":
+            if chapter_title and re.sub(r"[\s　']", "", arg).startswith(chapter_title):
+                return ""
+            return f'<div class="center">{arg}</div>'
+        return arg or ""
+
+    prev = None
+    while prev != wt:
+        prev = wt
+        wt = re.sub(r"\{\{([^{}]*)\}\}", tmpl, wt)
+
+    # 模板外的【…】批語（如凡例）
+    def bare(m):
+        inner = m.group(1)
+        if SEG_START.match(inner) and parse_label(SEG_START.match(inner).group(1)):
+            HOLD.append(render_comment_block(inner))
+            return f"\x00{len(HOLD)-1}\x00"
+        return m.group(0)
+
+    wt = re.sub(r"【([^【】<>\x00]*)】", bare, wt)
+
+    wt = re.sub(r"'''(.*?)'''", r"<strong>\1</strong>", wt)
+    wt = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", wt)
+    wt = re.sub(r"<sub>(.*?)</sub>", r'<span class="sub">\1</span>', wt, flags=re.S)
+    wt = re.sub(r"</?center>", lambda m: "\n<div class=\"center\">" if m.group(0) == "<center>" else "</div>\n", wt)
+
+    # 詩：保留換行
+    def poem(m):
+        lines = [l.rstrip() for l in m.group(1).strip("\n").split("\n")]
+        return '\n<p class="poem">' + "<br>".join(lines) + "</p>\n"
+
+    wt = re.sub(r"<poem>(.*?)</poem>", poem, wt, flags=re.S)
+
+    # 段落
+    wt = re.sub(r"<br\s*/?>\s*\n", "\n", wt)
+    wt = re.sub(r"<br\s*/?>", "\n", wt)
+    out = []
+    for line in wt.split("\n"):
+        s = line.rstrip()
+        if not s.strip(" 　"):
+            continue
+        if s.startswith("<p class=\"poem\">") or s.startswith("<div"):
+            out.append(s)
+            continue
+        cls = ""
+        if s.startswith("::") or s.startswith(":"):
+            s = s.lstrip(":")
+            cls = ' class="indent"'
+        if not cls and not re.sub(r"\x00\d+\x00|[\s　]", "", s):
+            cls = ' class="cp"'
+        out.append(f"<p{cls}>{s}</p>")
+    res = "\n".join(out)
+    return re.sub(r"\x00(\d+)\x00", lambda m: HOLD[int(m.group(1))].replace("\n", "<br>"), res)
+
+
+# ---------------------------------------------------------------- 頁面
+
+def ga():
+    return f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>"""
+
+
+def toggles():
+    items = "".join(
+        f'<label class="tg ed-{k}"><input type="checkbox" data-ed="{k}" checked><span>{name}</span></label>'
+        for k, name, _ in EDITIONS
+    )
+    items += '<label class="tg tg-note"><input type="checkbox" data-ed="note" checked><span>校注</span></label>'
+    return f'<div class="toggles" role="group" aria-label="批語開關">{items}<button type="button" class="tg-all" data-all="1">全開</button><button type="button" class="tg-all" data-all="0">全關</button></div>'
+
+
+def page(title, body, prefix="", nav="", with_toggles=True, desc=""):
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{html.escape(desc or title)}">
+<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{prefix}style.css">
+{ga()}
+</head>
+<body>
+<header class="top">
+<a class="home" href="{prefix}index.html">脂硯齋重評石頭記</a>
+{nav}
+</header>
+{toggles() if with_toggles else ""}
+<main>
+{body}
+</main>
+<footer class="foot">
+<p>正文及批語錄自<a href="https://zh.wikisource.org/wiki/%E8%84%82%E7%A1%AF%E9%BD%8B%E9%87%8D%E8%A9%95%E7%9F%B3%E9%A0%AD%E8%A8%98">維基文庫《脂硯齋重評石頭記》</a>，依 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant">CC BY-SA 4.0</a> 授權使用。</p>
+</footer>
+<script src="{prefix}js/main.js"></script>
+</body>
+</html>
+"""
+
+
+def footnote_html(fns):
+    if not fns:
+        return ""
+    items = "".join(f'<li id="fn{i}">{t} <a href="#fr{i}" class="back">↩</a></li>' for i, t in enumerate(fns, 1))
+    return f'<section class="footnotes note-block"><h2>注釋</h2><ol>{items}</ol></section>'
+
+
+def load(n):
+    return load_path(SRC / f"{n:02d}.json")
+
+
+def load_path(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    pages = data["query"]["pages"]
+    p = pages[0] if isinstance(pages, list) else next(iter(pages.values()))
+    rev = p["revisions"][0]
+    return rev["slots"]["main"]["content"] if "slots" in rev else rev["*"]
+
+
+def pager(prev, nxt, prefix):
+    a = f'<a href="{prev[0]}">← {prev[1]}</a>' if prev else "<span></span>"
+    b = f'<a href="{nxt[0]}">{nxt[1]} →</a>' if nxt else "<span></span>"
+    return f'<nav class="pager">{a}<a href="{prefix}index.html">目錄</a>{b}</nav>'
+
+
+def main():
+    chapters = []
+    # 序
+    wt, _ = strip_header(load(1))
+    wt = wt.replace("戚序批：", "")
+    fns = []
+    body = convert(wt, fns)
+    nav = pager(None, ("fanli.html", "凡例"), "")
+    (ROOT / "xu.html").write_text(
+        page("戚蓼生序｜脂硯齋重評石頭記", f'<article class="text">{body}</article>{footnote_html(fns)}{nav}',
+             nav="", desc="戚蓼生序"), encoding="utf-8")
+
+    # 凡例
+    wt, _ = strip_header(load(2))
+    fns = []
+    body = convert(wt, fns)
+    nav = pager(("xu.html", "戚蓼生序"), ("chapters/01.html", "第一回"), "")
+    (ROOT / "fanli.html").write_text(
+        page("凡例｜脂硯齋重評石頭記", f'<article class="text"><h1>凡例</h1>{body}</article>{footnote_html(fns)}{nav}',
+             desc="脂硯齋重評石頭記 凡例"), encoding="utf-8")
+
+    # 回目以目錄頁為準
+    TOC = {}
+    for m in re.finditer(r"\[\[/第(\S+?)回\|[^\]]*\]\][\s　]*(\S+[\s　]+\S+)", load(0)):
+        TOC[[cn(k) for k in range(1, 81)].index(m.group(1)) + 1] = re.sub(r"-\{(.*?)\}-", r"\1", re.sub(r"[\s　]+", "　", m.group(2).strip()))
+
+    # 各回
+    (ROOT / "chapters").mkdir(exist_ok=True)
+    for i in range(1, 81):
+        wt, section = strip_header(load(i + 2))
+        hui = f"第{cn(i)}回"
+        title = TOC.get(i) or re.sub(r"^第\S+回[\s　]*", "", section).strip()
+        chapters.append((i, hui, title))
+        fns = []
+        body = convert(wt, fns, chapter_title=hui)
+        prev = ("../fanli.html", "凡例") if i == 1 else (f"{i-1:02d}.html", f"第{cn(i-1)}回")
+        nxt = (f"{i+1:02d}.html", f"第{cn(i+1)}回") if i < 80 else ("../appendix/81.html", "附錄　第八十一回")
+        h = f'<h1><span class="hui">{hui}</span><span class="ht">{title}</span></h1>'
+        html_ = page(f"{hui}　{title}｜脂硯齋重評石頭記",
+                     f'{pager(prev, nxt, "../")}<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',
+                     prefix="../", desc=f"脂硯齋重評石頭記 {hui} {title}")
+        (ROOT / "chapters" / f"{i:02d}.html").write_text(html_, encoding="utf-8")
+
+    # 附錄：程甲本後四十回（維基文庫《紅樓夢》匯校本，後四十回以程甲本為底本）
+    (ROOT / "appendix").mkdir(exist_ok=True)
+    appx = []
+    for i in range(81, 121):
+        wt = load_path(SRC / "cheng" / f"{i:03d}.json")
+        title = ""
+        m = re.search(r"\{\{center\|'''(第\S+回)[\s　]*(.*?)'''\}\}", wt)
+        if m:
+            title = m.group(2).strip()
+            wt = wt[: m.start()] + wt[m.end():]
+        wt = "\n".join(l for l in wt.split("\n") if "[[" not in l and l.strip() != "----")
+        wt = re.sub(r"\{\{(清朝作品|样式:[^}]*|Textquality[^}]*)\}\}", "", wt)
+        wt = wt.translate(str.maketrans({"“": "「", "”": "」", "‘": "『", "’": "』"}))  # 引號統一為直排式
+        hui = f"第{cn(i)}回"
+        appx.append((i, hui, title))
+        fns = []
+        body = convert(wt, fns)
+        prev = ("../chapters/80.html", "第八十回") if i == 81 else (f"{i-1}.html", f"第{cn(i-1)}回")
+        nxt = (f"{i+1}.html", f"第{cn(i+1)}回") if i < 120 else None
+        h = f'<p class="appx-tag">附錄　程甲本後四十回</p><h1><span class="hui">{hui}</span><span class="ht">{title}</span></h1>'
+        (ROOT / "appendix" / f"{i}.html").write_text(
+            page(f"{hui}　{title}｜附錄｜脂硯齋重評石頭記",
+                 f'{pager(prev, nxt, "../")}<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',
+                 prefix="../", with_toggles=False, desc=f"紅樓夢 程甲本 {hui} {title}"),
+            encoding="utf-8")
+    appx_toc = "".join(
+        f'<li><a href="appendix/{i}.html"><span class="hui">{hui}</span><span class="ht">{t}</span></a></li>'
+        for i, hui, t in appx
+    )
+
+    # 目錄
+    legend = "".join(
+        f'<li><span class="sw ed-{k}"></span>{name}</li>' for k, name, _ in EDITIONS
+    )
+    toc = "".join(
+        f'<li><a href="chapters/{i:02d}.html"><span class="hui">{hui}</span><span class="ht">{t}</span></a></li>'
+        for i, hui, t in chapters
+    )
+    body = f"""<section class="intro">
+<h1>脂硯齋重評石頭記</h1>
+<p class="byline">曹雪芹　著　·　脂硯齋　評</p>
+<p>本站匯集《脂硯齋重評石頭記》庚辰本、己卯本、甲戌本之正文與脂批，並收蒙府、戚序等本批語。三本所缺之第六十四、六十七回及第二十二回未完部分，以其他脂本配補。文本據維基文庫整理。</p>
+<p>正文以黑色顯示；各本批語以不同顏色區分，可於每頁上方開關。批語前以方頭括號標明位置：【眉】眉批、【側】側批、【夾】雙行夾批、【回前】回前總批、【回末】回末總批、【批】位置未詳。</p>
+<ul class="legend">{legend}</ul>
+</section>
+<nav class="toc">
+<ul class="front"><li><a href="xu.html">戚蓼生序</a></li><li><a href="fanli.html">凡例</a></li></ul>
+<ol class="chapters">{toc}</ol>
+<h2 class="appx-h">附錄　程甲本後四十回</h2>
+<p class="appx-note">後四十回無脂批。文本據維基文庫《紅樓夢》匯校本（後四十回以程甲本為底本）。</p>
+<ol class="chapters">{appx_toc}</ol>
+</nav>"""
+    (ROOT / "index.html").write_text(
+        page("脂硯齋重評石頭記", body, with_toggles=False,
+             desc="《脂硯齋重評石頭記》八十回正文及甲戌、己卯、庚辰、蒙府、戚序諸本脂批，分色顯示，可開關。"),
+        encoding="utf-8")
+
+    print(json.dumps(STATS, ensure_ascii=False), file=sys.stderr)
+    print("unlabelled samples:", UNLABELLED_SAMPLES, file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

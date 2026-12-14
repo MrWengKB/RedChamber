@@ -1,0 +1,169 @@
+:root {
+  --paper: #fbf8f1;
+  --ink: #111;
+  --muted: #6b6259;
+  --rule: #e4dccb;
+  --serif: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif;
+
+  /* 各本批語顏色（不用黑色、深藍） */
+  --ed-jiaxu: #c62828;    /* 甲戌：紅 */
+  --ed-jimao: #d2691e;    /* 己卯：赭橙 */
+  --ed-gengchen: #8e24aa; /* 庚辰：紫 */
+  --ed-mengfu: #2e7d32;   /* 蒙府：綠 */
+  --ed-qixu: #a1887f;     /* 戚序：褐 */
+  --ed-other: #00897b;    /* 他本：青綠 */
+  --note: #8a8a8a;        /* 校注：灰 */
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  background: var(--paper);
+  line-height: 1.8;
+}
+
+a { color: inherit; }
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .8rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.top .home { font-size: 20px; font-weight: 700; text-decoration: none; letter-spacing: .1em; }
+
+/* 批語開關列 */
+.toggles {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .9rem;
+  align-items: center;
+  padding: .55rem 1.5rem;
+  background: rgba(251, 248, 241, .96);
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+}
+.tg { display: inline-flex; align-items: center; gap: .3rem; cursor: pointer; user-select: none; }
+.tg input { accent-color: currentColor; width: 1.05em; height: 1.05em; margin: 0; cursor: pointer; }
+.tg span { color: var(--ink); }
+.tg input:not(:checked) + span { color: var(--muted); text-decoration: line-through; }
+.tg-all {
+  font: inherit; font-size: 14px; color: var(--muted);
+  background: none; border: 1px solid var(--rule); border-radius: 4px;
+  padding: .1rem .55rem; cursor: pointer;
+}
+.tg-all:hover { color: var(--ink); border-color: var(--muted); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+
+/* 正文 */
+.text {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.9;
+  text-align: justify;
+}
+.text p { margin: 0 0 .6em; }
+.text .poem, .text .center { text-align: left; }
+.text .center { text-align: center; margin: .4em 0 .8em; }
+.text .indent { padding-left: 2em; }
+.text .sub { font-size: 20px; font-weight: 400; }
+.text h1 {
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+  margin: .6em 0 1.2em;
+  line-height: 1.5;
+}
+.text h1 .hui { display: block; font-size: 26px; font-weight: 500; letter-spacing: .3em; color: var(--muted); }
+
+/* 批語 */
+.c {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.7;
+  margin: 0 .15em;
+}
+.c .mk { letter-spacing: 0; }
+.c.ed-jiaxu { color: var(--ed-jiaxu); }
+.c.ed-jimao { color: var(--ed-jimao); }
+.c.ed-gengchen { color: var(--ed-gengchen); }
+.c.ed-mengfu { color: var(--ed-mengfu); }
+.c.ed-qixu { color: var(--ed-qixu); }
+.c.ed-other { color: var(--ed-other); }
+.c.off { display: none; }
+
+.tg.ed-jiaxu input { color: var(--ed-jiaxu); }
+.tg.ed-jimao input { color: var(--ed-jimao); }
+.tg.ed-gengchen input { color: var(--ed-gengchen); }
+.tg.ed-mengfu input { color: var(--ed-mengfu); }
+.tg.ed-qixu input { color: var(--ed-qixu); }
+.tg.ed-other input { color: var(--ed-other); }
+.tg.tg-note input { color: var(--note); }
+
+/* 校注（維基文庫整理者之按語與注釋） */
+.note, .fn { font-size: 16px; font-weight: 400; color: var(--note); }
+.fn a { text-decoration: none; color: var(--note); }
+body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: none; }
+
+.footnotes { margin-top: 3rem; border-top: 1px solid var(--rule); font-size: 16px; color: var(--muted); }
+.footnotes h2 { font-size: 18px; font-weight: 700; }
+.footnotes .back { text-decoration: none; }
+
+/* 翻頁 */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+  font-size: 18px;
+}
+.pager a { text-decoration: none; color: var(--muted); }
+.pager a:hover { color: var(--ink); }
+
+/* 目錄 */
+.intro h1 { font-size: 48px; font-weight: 700; text-align: center; letter-spacing: .15em; margin: 1rem 0 .3rem; }
+.intro .byline { text-align: center; color: var(--muted); font-size: 20px; margin-top: 0; }
+.intro p { font-size: 18px; line-height: 2; }
+.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: 18px; }
+.legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.sw { display: inline-block; width: 1em; height: 1em; border-radius: 2px; }
+.sw.ed-jiaxu { background: var(--ed-jiaxu); }
+.sw.ed-jimao { background: var(--ed-jimao); }
+.sw.ed-gengchen { background: var(--ed-gengchen); }
+.sw.ed-mengfu { background: var(--ed-mengfu); }
+.sw.ed-qixu { background: var(--ed-qixu); }
+.sw.ed-other { background: var(--ed-other); }
+
+.toc ul, .toc ol { list-style: none; padding: 0; margin: 0; }
+.toc .front { display: flex; gap: 2rem; justify-content: center; font-size: 22px; margin: 2rem 0 1.5rem; }
+.toc .chapters { border-top: 1px solid var(--rule); }
+.toc .chapters li { border-bottom: 1px solid var(--rule); }
+.toc a { text-decoration: none; display: flex; gap: 1.2rem; padding: .55rem .3rem; font-size: 21px; }
+.toc a:hover { background: #f3ecdd; }
+.toc .hui { color: var(--muted); min-width: 6.5em; }
+
+.foot { border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; text-align: center; padding: 1rem 1.5rem 2rem; }
+
+@media (max-width: 640px) {
+  .top, .toggles { padding-left: .9rem; padding-right: .9rem; }
+  main { padding: 1rem .9rem 2rem; }
+  .toc a { flex-direction: column; gap: 0; }
+  .intro h1 { font-size: 36px; }
+}
+
+/* 附錄 */
+.appx-h { font-size: 26px; font-weight: 700; text-align: center; margin: 3rem 0 .3rem; letter-spacing: .1em; }
+.appx-note { text-align: center; color: var(--muted); font-size: 16px; margin: 0 0 1rem; }
+.appx-tag { text-align: center; color: var(--muted); font-size: 18px; font-weight: 400; margin: 0; letter-spacing: .2em; }
+.text p.cp { line-height: 1.7; }

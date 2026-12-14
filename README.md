@@ -1,1 +1,14 @@
 # 脂硯齋重評石頭記
+
+《脂硯齋重評石頭記》八十回正文及甲戌、己卯、庚辰、蒙府、戚序諸本脂批的閱讀網站，附錄程甲本後四十回。
+
+- 正文黑色；各本批語分色顯示（甲戌紅、己卯赭、庚辰紫、蒙府綠、戚序褐、他本／未詳青綠），可於頁面上方開關，設定會記住。
+- 批語前以方頭括號標明位置：【眉】【側】【夾】【回前】【回末】等。
+- 文本來源：[維基文庫《脂硯齋重評石頭記》](https://zh.wikisource.org/wiki/脂硯齋重評石頭記)、[維基文庫《紅樓夢》](https://zh.wikisource.org/wiki/紅樓夢)（後四十回），CC BY-SA 4.0。
+
+## 重新生成
+
+```sh
+python3 scripts/fetch.py   # 下載維基文庫原始碼到 source/
+python3 scripts/build.py   # 生成 index.html、xu.html、fanli.html、chapters/、appendix/
+```
