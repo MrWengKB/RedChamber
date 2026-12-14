@@ -275,3 +275,17 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
   .toc-list .hui { width: auto; min-width: 5.6em; font-size: 14px; }
   .toc .hui { font-size: 15px; min-width: 5.6em; }
 }
+
+/* 閒章「怡紅快綠」：固定右下角，在文字下層；首頁不透明，其他頁 40% */
+.seal {
+  position: fixed;
+  right: clamp(12px, 3vw, 40px);
+  bottom: clamp(12px, 3vw, 40px);
+  z-index: -1;
+  width: clamp(80px, 12vw, 160px);
+  aspect-ratio: 300 / 297;
+  background: url("img/seal.png") center / contain no-repeat;
+  opacity: .4;
+  pointer-events: none;
+}
+body.home .seal { opacity: 1; }

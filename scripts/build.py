@@ -335,7 +335,8 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True, 
 <link rel="stylesheet" href="{prefix}style.css?v={ASSET_V}">
 {ga()}
 </head>
-<body data-root="{prefix}">
+<body data-root="{prefix}"{' class="home"' if not logo else ""}>
+<div class="seal" aria-hidden="true"></div>
 {('<header class="top"><a class="home" href="' + prefix + 'index.html"><img src="' + prefix + 'img/title.svg" alt="脂硯齋重評石頭記"></a></header>') if logo else ""}
 {('<div class="bar-sentinel"></div><div class="bar"><div class="bar-in">' + topnav.replace("<!--CTRL-->", toggles() if with_toggles else "") + '</div></div>') if topnav else ""}
 <main>
