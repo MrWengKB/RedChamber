@@ -195,8 +195,8 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
   .top .home img { height: 32px; }
   .bar .pager { font-size: 16px; }
   .pager .mid { gap: 1rem; }
+  .toc .hui { min-width: 5em; }
   main { padding: 1rem .9rem 2rem; }
-  .toc a { flex-direction: column; gap: 0; }
 }
 
 /* 附錄 */
@@ -260,3 +260,5 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .tg.ed-other span { color: var(--ed-other); }
 .tg.tg-note span { color: var(--note); }
 .tg input:not(:checked) + span { opacity: .5; }
+.toc .chapters a { align-items: center; }
+.toc .chapters .ht .ln { display: block; line-height: 1.6; }

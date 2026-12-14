@@ -450,7 +450,7 @@ def main():
                  prefix="../", with_toggles=False, topnav=pager(prev, nxt, "../"), desc=f"紅樓夢 程甲本 {hui} {title}"),
             encoding="utf-8")
     appx_toc = "".join(
-        f'<li><a href="appendix/{i}.html"><span class="hui">{hui}</span><span class="ht">{t}</span></a></li>'
+        f'<li><a href="appendix/{i}.html"><span class="hui">{hui}</span><span class="ht">{couplet(t)}</span></a></li>'
         for i, hui, t in appx
     )
 
@@ -468,7 +468,7 @@ def main():
         f'<li><span class="sw ed-{k}"></span>{name}</li>' for k, name, _ in EDITIONS
     )
     toc = "".join(
-        f'<li><a href="chapters/{i:02d}.html"><span class="hui">{hui}</span><span class="ht">{t}</span></a></li>'
+        f'<li><a href="chapters/{i:02d}.html"><span class="hui">{hui}</span><span class="ht">{couplet(t)}</span></a></li>'
         for i, hui, t in chapters
     )
     body = f"""<section class="intro">
