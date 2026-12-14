@@ -15,7 +15,7 @@ SRC = ROOT / "source"
 GA_ID = "G-LVJJ4GY9FC"
 # 靜態資源版本號（內容雜湊），避免瀏覽器快取舊樣式
 import hashlib
-ASSET_V = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("style.css", "js/main.js"))).hexdigest()[:8]
+ASSET_V = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("style.css", "js/main.js", "scripts/build.py"))).hexdigest()[:8]
 
 CN_NUM = "一二三四五六七八九"
 
@@ -458,7 +458,7 @@ def main():
     )
 
     # 目錄彈窗資料
-    toc_data = [["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""]]
+    toc_data = [["index.html", "首頁", ""], ["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""]]
     toc_data += [[f"chapters/{i:02d}.html", hui, t] for i, hui, t in chapters]
     toc_data += [["appendix", "附錄　程甲本後四十回", ""]]
     toc_data += [[f"appendix/{i}.html", hui, t] for i, hui, t in appx]
