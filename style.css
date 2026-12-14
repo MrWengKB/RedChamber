@@ -23,8 +23,24 @@ body {
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  background: var(--paper);
+  background: transparent;
   line-height: 1.8;
+}
+
+/* 固定鋪滿的背景（桌面橫幅／手機直幅），不隨頁面捲動 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper) url("img/bg-desktop.jpg") center / cover no-repeat;
+  background-image: image-set(url("img/bg-desktop.webp") type("image/webp"), url("img/bg-desktop.jpg") type("image/jpeg"));
+}
+@media (orientation: portrait) {
+  body::before {
+    background-image: url("img/bg-portrait.jpg");
+    background-image: image-set(url("img/bg-portrait.webp") type("image/webp"), url("img/bg-portrait.jpg") type("image/jpeg"));
+  }
 }
 
 a { color: inherit; }
@@ -41,15 +57,11 @@ a { color: inherit; }
 
 /* 批語開關列 */
 .toggles {
-  position: sticky;
-  top: 0;
-  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   gap: .4rem .9rem;
   align-items: center;
   padding: .55rem 1.5rem;
-  background: rgba(251, 248, 241, .96);
   border-bottom: 1px solid var(--rule);
   font-size: 16px;
 }
@@ -64,7 +76,7 @@ a { color: inherit; }
 }
 .tg-all:hover { color: var(--ink); border-color: var(--muted); }
 
-main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+main { max-width: min(1120px, 78vw); margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
 
 /* 正文 */
 .text {
@@ -150,12 +162,13 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .toc .chapters { border-top: 1px solid var(--rule); }
 .toc .chapters li { border-bottom: 1px solid var(--rule); }
 .toc a { text-decoration: none; display: flex; gap: 1.2rem; padding: .55rem .3rem; font-size: 21px; }
-.toc a:hover { background: #f3ecdd; }
+.toc a:hover { background: rgba(200, 170, 120, .12); }
 .toc .hui { color: var(--muted); min-width: 6.5em; }
 
 .foot { border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; text-align: center; padding: 1rem 1.5rem 2rem; }
 
 @media (max-width: 640px) {
+  main { max-width: none; }
   .top, .toggles { padding-left: .9rem; padding-right: .9rem; }
   main { padding: 1rem .9rem 2rem; }
   .toc a { flex-direction: column; gap: 0; }
