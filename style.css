@@ -167,3 +167,52 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .appx-note { text-align: center; color: var(--muted); font-size: 16px; margin: 0 0 1rem; }
 .appx-tag { text-align: center; color: var(--muted); font-size: 18px; font-weight: 400; margin: 0; letter-spacing: .2em; }
 .text p.cp { line-height: 1.7; }
+
+/* 目錄彈窗 */
+.top-toc { font-size: 17px; text-decoration: none; color: var(--muted); }
+.top-toc:hover { color: var(--ink); }
+.toc-lock { overflow: hidden; }
+.toc-pop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(40, 30, 20, .35);
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 1rem;
+}
+.toc-pop.show { display: flex; }
+.toc-panel {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+}
+.toc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+.toc-close { font: inherit; font-size: 26px; line-height: 1; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 .2rem; }
+.toc-close:hover { color: var(--ink); }
+.toc-list { list-style: none; margin: 0; padding: .3rem 0; overflow-y: auto; }
+.toc-list a { display: flex; gap: 1rem; padding: .4rem 1.1rem; text-decoration: none; font-size: 18px; }
+.toc-list a:hover { background: #f3ecdd; }
+.toc-list .hui { color: var(--muted); width: 6.5em; flex: none; }
+.toc-list li.cur a { background: #efe3cc; }
+.toc-list li.cur .hui { color: var(--ed-jiaxu); }
+.toc-sec { padding: .8rem 1.1rem .3rem; font-size: 16px; color: var(--muted); letter-spacing: .15em; border-top: 1px solid var(--rule); margin-top: .3rem; }
+@media (max-width: 640px) {
+  .toc-list a { font-size: 17px; flex-direction: column; gap: 0; }
+  .toc-list .hui { font-size: 15px; }
+}

@@ -329,10 +329,10 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc=""):
 <link rel="stylesheet" href="{prefix}style.css">
 {ga()}
 </head>
-<body>
+<body data-root="{prefix}">
 <header class="top">
 <a class="home" href="{prefix}index.html">脂硯齋重評石頭記</a>
-{nav}
+<a class="toc-open top-toc" href="{prefix}index.html">目錄 ▾</a>
 </header>
 {toggles() if with_toggles else ""}
 <main>
@@ -341,6 +341,7 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc=""):
 <footer class="foot">
 <p>正文及批語錄自<a href="https://zh.wikisource.org/wiki/%E8%84%82%E7%A1%AF%E9%BD%8B%E9%87%8D%E8%A9%95%E7%9F%B3%E9%A0%AD%E8%A8%98">維基文庫《脂硯齋重評石頭記》</a>，依 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant">CC BY-SA 4.0</a> 授權使用。</p>
 </footer>
+<script src="{prefix}js/toc.js"></script>
 <script src="{prefix}js/main.js"></script>
 </body>
 </html>
@@ -369,7 +370,7 @@ def load_path(path):
 def pager(prev, nxt, prefix):
     a = f'<a href="{prev[0]}">← {prev[1]}</a>' if prev else "<span></span>"
     b = f'<a href="{nxt[0]}">{nxt[1]} →</a>' if nxt else "<span></span>"
-    return f'<nav class="pager">{a}<a href="{prefix}index.html">目錄</a>{b}</nav>'
+    return f'<nav class="pager">{a}<a href="{prefix}index.html" class="toc-open">目錄 ▾</a>{b}</nav>'
 
 
 def main():
@@ -444,6 +445,15 @@ def main():
         f'<li><a href="appendix/{i}.html"><span class="hui">{hui}</span><span class="ht">{t}</span></a></li>'
         for i, hui, t in appx
     )
+
+    # 目錄彈窗資料
+    toc_data = [["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""]]
+    toc_data += [[f"chapters/{i:02d}.html", hui, t] for i, hui, t in chapters]
+    toc_data += [["appendix", "附錄　程甲本後四十回", ""]]
+    toc_data += [[f"appendix/{i}.html", hui, t] for i, hui, t in appx]
+    (ROOT / "js" / "toc.js").write_text(
+        "// 由 scripts/build.py 生成\nwindow.TOC = " + json.dumps(toc_data, ensure_ascii=False) + ";\n",
+        encoding="utf-8")
 
     # 目錄
     legend = "".join(

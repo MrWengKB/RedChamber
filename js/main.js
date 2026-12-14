@@ -43,3 +43,53 @@
 
   apply();
 })();
+
+// 目錄彈窗：點「目錄」彈出回目清單，可直接跳到任一回
+(function () {
+  if (!window.TOC) return;
+  var root = document.body.getAttribute('data-root') || '';
+  var here = location.pathname.replace(/\/+$/, '/index.html');
+  var pop = null;
+
+  function build() {
+    pop = document.createElement('div');
+    pop.className = 'toc-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', '目錄');
+    var html = '<div class="toc-panel"><div class="toc-head"><span>目錄</span>' +
+      '<button type="button" class="toc-close" aria-label="關閉">×</button></div><ol class="toc-list">';
+    window.TOC.forEach(function (it) {
+      if (it[0] === 'appendix') {
+        html += '<li class="toc-sec">' + it[1] + '</li>';
+        return;
+      }
+      var cur = here.slice(-it[0].length) === it[0] ? ' class="cur"' : '';
+      html += '<li' + cur + '><a href="' + root + it[0] + '"><span class="hui">' + it[1] +
+        '</span><span class="ht">' + it[2] + '</span></a></li>';
+    });
+    html += '</ol></div>';
+    pop.innerHTML = html;
+    document.body.appendChild(pop);
+    pop.addEventListener('click', function (e) {
+      if (e.target === pop || e.target.classList.contains('toc-close')) close();
+    });
+  }
+
+  function open(e) {
+    e.preventDefault();
+    if (!pop) build();
+    pop.classList.add('show');
+    document.documentElement.classList.add('toc-lock');
+    var cur = pop.querySelector('li.cur');
+    if (cur) cur.scrollIntoView({ block: 'center' });
+  }
+
+  function close() {
+    if (!pop) return;
+    pop.classList.remove('show');
+    document.documentElement.classList.remove('toc-lock');
+  }
+
+  document.querySelectorAll('.toc-open').forEach(function (a) { a.addEventListener('click', open); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
