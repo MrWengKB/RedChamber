@@ -65,7 +65,9 @@
       }
       var cur = here.slice(-it[0].length) === it[0] ? ' class="cur"' : '';
       html += '<li' + cur + '><a href="' + root + it[0] + '"><span class="hui">' + it[1] +
-        '</span><span class="ht">' + it[2] + '</span></a></li>';
+        '</span><span class="ht">' + it[2].split(/[\s\u3000]+/).filter(Boolean).map(function (x) {
+          return '<span class="ln">' + x + '</span>';
+        }).join('') + '</span></a></li>';
     });
     html += '</ol></div>';
     pop.innerHTML = html;

@@ -262,3 +262,16 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .tg input:not(:checked) + span { opacity: .5; }
 .toc .chapters a { align-items: center; }
 .toc .chapters .ht .ln { display: block; line-height: 1.6; }
+
+/* 回目每行不斷行：一行不超過螢幕寬 90%，放不下就縮小字 */
+.hui { white-space: nowrap; }
+.ln { display: block; white-space: nowrap; }
+.text h1 .ht .ln { font-size: min(40px, calc(90vw / 8.6)); }
+.toc .chapters .ht .ln { font-size: min(21px, calc((90vw - 7.5rem) / 8.6)); }
+.toc-list a { align-items: center; }
+.toc-list .ht .ln { font-size: min(18px, calc((90vw - 9rem) / 8.6)); line-height: 1.6; }
+@media (max-width: 640px) {
+  .toc-list a { flex-direction: row; gap: .8rem; }
+  .toc-list .hui { width: auto; min-width: 5.6em; font-size: 14px; }
+  .toc .hui { font-size: 15px; min-width: 5.6em; }
+}
