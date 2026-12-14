@@ -52,7 +52,7 @@ a { color: inherit; }
 }
 .top .home { display: block; line-height: 0; }
 .top .home img { height: 40px; width: auto; }
-.intro h1 .title-img { display: block; margin: 0 auto; width: min(680px, 88vw); height: auto; }
+.intro h1 .title-img { display: block; position: relative; left: 50%; transform: translateX(-50%); width: min(680px, 90vw); max-width: none; height: auto; margin: 0; }
 
 /* 批語開關列＋翻頁列：捲到頂端時停住 */
 .bar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid transparent; transition: background-color .2s, box-shadow .2s; }

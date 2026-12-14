@@ -13,6 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "source"
 GA_ID = "G-LVJJ4GY9FC"
+# 靜態資源版本號（內容雜湊），避免瀏覽器快取舊樣式
+import hashlib
+ASSET_V = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("style.css", "js/main.js"))).hexdigest()[:8]
 
 CN_NUM = "一二三四五六七八九"
 
@@ -329,7 +332,7 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True, 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}style.css">
+<link rel="stylesheet" href="{prefix}style.css?v={ASSET_V}">
 {ga()}
 </head>
 <body data-root="{prefix}">
@@ -343,8 +346,8 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True, 
 <p>聲明：「怡紅快綠」背景圖由站長指引 ChatGPT 生成。</p>
 <p>題圖取自<a href="https://zh.wikisource.org/wiki/File:%E4%B9%BE%E9%9A%86%E7%94%B2%E6%88%8C%E8%84%82%E7%A0%9A%E6%96%8B%E9%87%8D%E8%AF%84%E7%9F%B3%E5%A4%B4%E8%AE%B0.%E4%B8%8B%E5%86%8C.%E6%B8%85.%E6%9B%B9%E9%9B%AA%E8%8A%B9%E8%91%97.1961%E5%B9%B4%E8%83%A1%E9%80%82%E5%BD%B1%E5%8D%B0%E6%9C%AC.pdf">維基文庫</a>，字為胡適所題。</p>
 </footer>
-<script src="{prefix}js/toc.js"></script>
-<script src="{prefix}js/main.js"></script>
+<script src="{prefix}js/toc.js?v={ASSET_V}"></script>
+<script src="{prefix}js/main.js?v={ASSET_V}"></script>
 </body>
 </html>
 """
