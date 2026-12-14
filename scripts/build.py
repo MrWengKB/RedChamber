@@ -379,11 +379,11 @@ def main():
     wt, _ = strip_header(load(1))
     wt = wt.replace("戚序批：", "")
     fns = []
-    body = convert(wt, fns)
+    body = convert(wt, fns, chapter_title="戚蓼生序")
     nav = pager(None, ("fanli.html", "凡例"), "")
     (ROOT / "xu.html").write_text(
-        page("戚蓼生序｜脂硯齋重評石頭記", f'<article class="text">{body}</article>{footnote_html(fns)}{nav}',
-             nav="", desc="戚蓼生序"), encoding="utf-8")
+        page("戚蓼生序｜脂硯齋重評石頭記", f'{nav}<article class="text"><h1>戚蓼生序</h1>{body}</article>{footnote_html(fns)}{nav}',
+             with_toggles=False, desc="戚蓼生序"), encoding="utf-8")
 
     # 凡例
     wt, _ = strip_header(load(2))
@@ -391,7 +391,7 @@ def main():
     body = convert(wt, fns)
     nav = pager(("xu.html", "戚蓼生序"), ("chapters/01.html", "第一回"), "")
     (ROOT / "fanli.html").write_text(
-        page("凡例｜脂硯齋重評石頭記", f'<article class="text"><h1>凡例</h1>{body}</article>{footnote_html(fns)}{nav}',
+        page("凡例｜脂硯齋重評石頭記", f'{nav}<article class="text"><h1>凡例</h1>{body}</article>{footnote_html(fns)}{nav}',
              desc="脂硯齋重評石頭記 凡例"), encoding="utf-8")
 
     # 回目以目錄頁為準
