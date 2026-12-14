@@ -47,23 +47,28 @@ a { color: inherit; }
 
 .top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: .8rem 1.5rem;
-  border-bottom: 1px solid var(--rule);
+  justify-content: center;
+  padding: 1.1rem 1.5rem .6rem;
 }
 .top .home { display: block; line-height: 0; }
-.top .home img { height: 30px; width: auto; }
-.intro h1 .title-img { width: min(680px, 88vw); height: auto; }
+.top .home img { height: 40px; width: auto; }
+.intro h1 .title-img { display: block; margin: 0 auto; width: min(680px, 88vw); height: auto; }
 
-/* 批語開關列 */
+/* 批語開關列＋翻頁列：捲到頂端時停住 */
+.bar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid transparent; transition: background-color .2s, box-shadow .2s; }
+.bar.stuck {
+  background-color: #fdf4eb;
+  border-bottom-color: var(--rule);
+  box-shadow: 0 8px 14px -12px rgba(80, 60, 40, .35);
+}
+.bar-in { max-width: min(1120px, 78vw); margin: 0 auto; padding: .4rem 0 0; }
+.bar .pager { margin: .3rem 0 .4rem; }
 .toggles {
   display: flex;
   flex-wrap: wrap;
   gap: .4rem .9rem;
   align-items: center;
-  padding: .55rem 1.5rem;
+  padding: .2rem 0 .4rem;
   border-bottom: 1px solid var(--rule);
   font-size: 16px;
 }
@@ -146,7 +151,7 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .pager a:hover { color: var(--ink); }
 
 /* 目錄 */
-.intro h1 { font-size: 48px; font-weight: 700; text-align: center; letter-spacing: .15em; margin: 1rem 0 .3rem; }
+.intro h1 { line-height: 0; margin: 2.5rem 0 1.2rem; }
 .intro .byline { text-align: center; color: var(--muted); font-size: 20px; margin-top: 0; }
 .intro p { font-size: 18px; line-height: 2; }
 .legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: 18px; }
@@ -171,10 +176,13 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 
 @media (max-width: 640px) {
   main { max-width: none; }
-  .top, .toggles { padding-left: .9rem; padding-right: .9rem; }
+  .bar-in { max-width: none; padding-left: .9rem; padding-right: .9rem; }
+  .top .home img { height: 32px; }
+  .toggles { font-size: 14px; gap: .2rem .6rem; }
+  .tg-all { font-size: 12px; padding: 0 .4rem; }
+  .bar .pager { font-size: 16px; margin: .2rem 0 .3rem; }
   main { padding: 1rem .9rem 2rem; }
   .toc a { flex-direction: column; gap: 0; }
-  .intro h1 { font-size: 36px; }
 }
 
 /* 附錄 */
@@ -184,8 +192,6 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .text p.cp { line-height: 1.7; }
 
 /* 目錄彈窗 */
-.top-toc { font-size: 17px; text-decoration: none; color: var(--muted); }
-.top-toc:hover { color: var(--ink); }
 .toc-lock { overflow: hidden; }
 .toc-pop {
   display: none;

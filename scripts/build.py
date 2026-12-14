@@ -314,7 +314,7 @@ def toggles():
     return f'<div class="toggles" role="group" aria-label="批語開關">{items}<button type="button" class="tg-all" data-all="1">全開</button><button type="button" class="tg-all" data-all="0">全關</button></div>'
 
 
-def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True):
+def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True, topnav=""):
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -330,11 +330,8 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True):
 {ga()}
 </head>
 <body data-root="{prefix}">
-<header class="top">
-{('<a class="home" href="' + prefix + 'index.html"><img src="' + prefix + 'img/title.svg" alt="脂硯齋重評石頭記"></a>') if logo else "<span></span>"}
-<a class="toc-open top-toc" href="{prefix}index.html">目錄 ▾</a>
-</header>
-{toggles() if with_toggles else ""}
+{('<header class="top"><a class="home" href="' + prefix + 'index.html"><img src="' + prefix + 'img/title.svg" alt="脂硯齋重評石頭記"></a></header>') if logo else ""}
+{('<div class="bar-sentinel"></div><div class="bar"><div class="bar-in">' + (toggles() if with_toggles else "") + topnav + '</div></div>') if (with_toggles or topnav) else ""}
 <main>
 {body}
 </main>
@@ -384,7 +381,7 @@ def main():
     body = convert(wt, fns, chapter_title="戚蓼生序")
     nav = pager(None, ("fanli.html", "凡例"), "")
     (ROOT / "xu.html").write_text(
-        page("戚蓼生序｜脂硯齋重評石頭記", f'{nav}<article class="text"><h1>戚蓼生序</h1>{body}</article>{footnote_html(fns)}{nav}',
+        page("戚蓼生序｜脂硯齋重評石頭記", f'<article class="text"><h1>戚蓼生序</h1>{body}</article>{footnote_html(fns)}{nav}', topnav=nav,
              with_toggles=False, desc="戚蓼生序"), encoding="utf-8")
 
     # 凡例
@@ -393,7 +390,7 @@ def main():
     body = convert(wt, fns)
     nav = pager(("xu.html", "戚蓼生序"), ("chapters/01.html", "第一回"), "")
     (ROOT / "fanli.html").write_text(
-        page("凡例｜脂硯齋重評石頭記", f'{nav}<article class="text"><h1>凡例</h1>{body}</article>{footnote_html(fns)}{nav}',
+        page("凡例｜脂硯齋重評石頭記", f'<article class="text"><h1>凡例</h1>{body}</article>{footnote_html(fns)}{nav}', topnav=nav,
              desc="脂硯齋重評石頭記 凡例"), encoding="utf-8")
 
     # 回目以目錄頁為準
@@ -414,8 +411,8 @@ def main():
         nxt = (f"{i+1:02d}.html", f"第{cn(i+1)}回") if i < 80 else ("../appendix/81.html", "附錄　第八十一回")
         h = f'<h1><span class="hui">{hui}</span><span class="ht">{title}</span></h1>'
         html_ = page(f"{hui}　{title}｜脂硯齋重評石頭記",
-                     f'{pager(prev, nxt, "../")}<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',
-                     prefix="../", desc=f"脂硯齋重評石頭記 {hui} {title}")
+                     f'<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',
+                     prefix="../", topnav=pager(prev, nxt, "../"), desc=f"脂硯齋重評石頭記 {hui} {title}")
         (ROOT / "chapters" / f"{i:02d}.html").write_text(html_, encoding="utf-8")
 
     # 附錄：程甲本後四十回（維基文庫《紅樓夢》匯校本，後四十回以程甲本為底本）
@@ -440,8 +437,8 @@ def main():
         h = f'<p class="appx-tag">附錄　程甲本後四十回</p><h1><span class="hui">{hui}</span><span class="ht">{title}</span></h1>'
         (ROOT / "appendix" / f"{i}.html").write_text(
             page(f"{hui}　{title}｜附錄｜脂硯齋重評石頭記",
-                 f'{pager(prev, nxt, "../")}<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',
-                 prefix="../", with_toggles=False, desc=f"紅樓夢 程甲本 {hui} {title}"),
+                 f'<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',
+                 prefix="../", with_toggles=False, topnav=pager(prev, nxt, "../"), desc=f"紅樓夢 程甲本 {hui} {title}"),
             encoding="utf-8")
     appx_toc = "".join(
         f'<li><a href="appendix/{i}.html"><span class="hui">{hui}</span><span class="ht">{t}</span></a></li>'

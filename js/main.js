@@ -93,3 +93,13 @@
   document.querySelectorAll('.toc-open').forEach(function (a) { a.addEventListener('click', open); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
+
+// 翻頁列停在頂端時加底色
+(function () {
+  var bar = document.querySelector('.bar');
+  var sentinel = document.querySelector('.bar-sentinel');
+  if (!bar || !sentinel || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) {
+    bar.classList.toggle('stuck', !es[0].isIntersecting);
+  }).observe(sentinel);
+})();
