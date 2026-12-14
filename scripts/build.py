@@ -366,6 +366,12 @@ def load_path(path):
     return rev["slots"]["main"]["content"] if "slots" in rev else rev["*"]
 
 
+def couplet(title):
+    """回目上下聯分兩行"""
+    parts = [p for p in re.split(r"[\s　]+", title) if p]
+    return "".join(f'<span class="ln">{p}</span>' for p in parts)
+
+
 def pager(prev, nxt, prefix):
     a = f'<a href="{prev[0]}">← {prev[1]}</a>' if prev else "<span></span>"
     b = f'<a href="{nxt[0]}">{nxt[1]} →</a>' if nxt else "<span></span>"
@@ -409,7 +415,7 @@ def main():
         body = convert(wt, fns, chapter_title=hui)
         prev = ("../fanli.html", "凡例") if i == 1 else (f"{i-1:02d}.html", f"第{cn(i-1)}回")
         nxt = (f"{i+1:02d}.html", f"第{cn(i+1)}回") if i < 80 else ("../appendix/81.html", "附錄　第八十一回")
-        h = f'<h1><span class="hui">{hui}</span><span class="ht">{title}</span></h1>'
+        h = f'<h1><span class="hui">{hui}</span><span class="ht">{couplet(title)}</span></h1>'
         html_ = page(f"{hui}　{title}｜脂硯齋重評石頭記",
                      f'<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',
                      prefix="../", topnav=pager(prev, nxt, "../"), desc=f"脂硯齋重評石頭記 {hui} {title}")
@@ -434,7 +440,7 @@ def main():
         body = convert(wt, fns)
         prev = ("../chapters/80.html", "第八十回") if i == 81 else (f"{i-1}.html", f"第{cn(i-1)}回")
         nxt = (f"{i+1}.html", f"第{cn(i+1)}回") if i < 120 else None
-        h = f'<p class="appx-tag">附錄　程甲本後四十回</p><h1><span class="hui">{hui}</span><span class="ht">{title}</span></h1>'
+        h = f'<p class="appx-tag">附錄　程甲本後四十回</p><h1><span class="hui">{hui}</span><span class="ht">{couplet(title)}</span></h1>'
         (ROOT / "appendix" / f"{i}.html").write_text(
             page(f"{hui}　{title}｜附錄｜脂硯齋重評石頭記",
                  f'<article class="text">{h}{body}</article>{footnote_html(fns)}{pager(prev, nxt, "../")}',

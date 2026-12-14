@@ -237,3 +237,4 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
   .toc-list a { font-size: 17px; flex-direction: column; gap: 0; }
   .toc-list .hui { font-size: 15px; }
 }
+.text h1 .ht .ln { display: block; }
