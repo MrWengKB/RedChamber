@@ -296,6 +296,7 @@ def convert(wt, footnotes, chapter_title=None):
             cls = ' class="cp"'
         out.append(f"<p{cls}>{s}</p>")
     res = "\n".join(out)
+    res = res.replace("曰", '<span class="yue">曰</span>')  # 正文「曰」改用 Shippori Mincho，免與「日」混淆（批語在佔位符中，不受影響）
     while "\x00" in res:
         res = re.sub(r"\x00(\d+)\x00", lambda m: HOLD[int(m.group(1))].replace("\n", "<br>"), res)
     return res
@@ -332,6 +333,7 @@ def page(title, body, prefix="", nav="", with_toggles=True, desc="", logo=True, 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&text=%E6%9B%B0&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{prefix}style.css?v={ASSET_V}">
 {ga()}
 </head>

@@ -288,3 +288,6 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
   opacity: .25;
   pointer-events: none;
 }
+
+/* 「曰」用 Shippori Mincho，以免與「日」混淆 */
+.yue { font-family: "Shippori Mincho", var(--serif); }
