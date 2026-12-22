@@ -302,7 +302,14 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .shici-index ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: .2rem 1rem; font-size: 21px; text-align: left; }
 .shici-index li a { display: block; text-decoration: none; padding: .2rem .3rem; }
 .shici-index li a:hover { background: rgba(200, 170, 120, .12); }
+/* 詩詞斷行：只在標點處換行，不拆句；窄螢幕依最長一句（--n 字）縮小字號 */
+.text .verse { text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.text p.verse, .text div.verse { font-size: min(1em, calc(78vw / var(--n, 8))); }
+.text div.center.verse { text-align: center; }
+.text .verse p { margin: 0 0 .25em; }
+.text .verse p.gap, .text p.verse.gap { margin-top: 1.9em; }
 @media (max-width: 640px) {
+  .text .verse .ind { display: none; }
   .text.shici { font-size: 24px; }
   .shici .meta { font-size: 17px; }
 }

@@ -412,9 +412,85 @@ def pager(prev, nxt, prefix):
     return f'<nav class="pager">{a}<span class="mid"><a href="{prefix}index.html" class="toc-open">目錄 ▾</a><!--CTRL--></span>{b}</nav>'
 
 
+CLAUSE = re.compile(r"[^，。！？；\u3000]+[，。！？；」』》）…]*")
+PROSE = re.compile(r"賦|誄|胠篋")  # 賦、誄與駢散文：依段落排，只在標點處換行
+
+
+# 一頁收多首的篇目：下列句子開始另一首，之前空一行
+NEXT_POEM = {
+    "西江月·嘲賈寶玉二首": ("富貴不知樂業",),
+    "題帕三絕句": ("其二", "其三"),
+    "詠白海棠·湘雲二首": ("蘅芷階通",),
+    "和尚贊通靈玉二首": ("可嘆你今日",),
+}
+
+
+def longest(text):
+    """最長一句（含標點）的字數，供樣式表在窄螢幕縮小字號；介於 8 與 14 之間。"""
+    return max(8, min(14, max((len(c) for c in CLAUSE.findall(text)), default=8)))
+
+
+def verse_html(it):
+    """篇頁正文：詩詞曲聯每句一行；夾敘夾議的行與賦、誄依原段落。"""
+    out = []
+    for line in it["text"].split("\n"):
+        if PROSE.search(it["title"]) or re.search("道|「", line):
+            out.append(line)
+        else:
+            out.extend(c.strip() for c in CLAUSE.findall(line) if c.strip())
+    n = longest("\n".join(out))
+    starts, ps, found = NEXT_POEM.get(it["title"], ()), [], 0
+    for x in out:
+        gap = x.startswith(starts) if starts else False
+        found += gap
+        ps.append(f'<p class="gap">{html.escape(x)}</p>' if gap else f"<p>{html.escape(x)}</p>")
+    assert found == len(starts), ("分首位置不符", it["title"], found)
+    return f'<div class="verse" style="--n:{n}">' + "".join(ps) + "</div>"
+
+
+def mark_verse(items):
+    """凡例與各回原文中的詩詞段落：加上 verse 類別，窄螢幕只在句末換行。"""
+    for n in sorted({it["chapter"] for it in items}):
+        path = ROOT / (f"chapters/{n:02d}.html" if n else "fanli.html")
+        own = [it for it in items if it["chapter"] == n]
+        body = [shici.norm(it["text"])[0] for it in own if not it["author"].startswith("批書人")]
+        note = [shici.norm(it["text"])[0] for it in own if it["author"].startswith("批書人")]
+
+        later = tuple(x for it in own for x in NEXT_POEM.get(it["title"], ()) if not x.startswith("其"))
+
+        def mark(m):
+            tag, attrs, inner, close = m.groups()
+            p = shici.Body()
+            p.feed(f"<article>{m.group(0)}</article>")
+            p.close()
+            text, pool = "\n".join(p.paras), body
+            if not text.strip(" \u3000"):
+                text, pool = "\n".join(p.notes), note
+            key = shici.norm(text)[0]
+            clauses = CLAUSE.findall(text)
+            if (len(key) < 8 or re.search("道：|道「", text) or max(map(len, clauses)) > 14
+                    or not any(key in t for t in pool)):
+                return m.group(0)
+            # 段首空格在手機上隱藏，免得單獨佔一行
+            inner = re.sub(r"^((?:<[^>]+>)*)([ \u3000]+)", r'\1<span class="ind">\2</span>', inner)
+            cls = "verse gap" if later and text.strip(" \u3000").startswith(later) else "verse"
+            if 'class="' in attrs:
+                attrs = attrs.replace('class="', f'class="{cls} ')
+            else:
+                attrs += f' class="{cls}"'
+            return f'<{tag}{attrs} style="--n:{longest(text)}">{inner}{close}'
+
+        page_html = path.read_text(encoding="utf-8")
+        # 維基文庫的 <poem> 內可能又有 <p>，段落到下一個 <p> 之前為止
+        page_html = re.sub(r'<(p(?=[ >])|div(?= class="center"))([^>]*)>((?:(?!<p[ >]).)*?)(</(?:p|div)>|(?=<p[ >]))',
+                           mark, page_html, flags=re.S)
+        path.write_text(page_html, encoding="utf-8")
+
+
 def build_shici(chapters):
     """詩詞聯賦目錄（shici.html）及各篇頁面（shici/）。"""
     items = shici.load(ROOT)
+    mark_verse(items)
     titles = {i: t for i, _, t in chapters}
     out = ROOT / "shici"
     out.mkdir(exist_ok=True)
@@ -436,7 +512,7 @@ def build_shici(chapters):
         n, title = it["chapter"], html.escape(it["title"])
         prev = (f"{k:03d}.html", "上一篇") if k else None
         nxt = (f"{k+2:03d}.html", "下一篇") if k + 1 < len(items) else None
-        lines = "".join(f"<p>{html.escape(x)}</p>" for x in it["text"].split("\n"))
+        lines = verse_html(it)
         body = (f'<article class="text shici"><h1>{title}</h1>'
                 f'<dl class="meta"><dt>作者</dt><dd>{html.escape(it["author"])}</dd>'
                 f'<dt>出處</dt><dd><a href="../{src(n)}">{label(n)}{"　" + titles[n] if n else ""}</a></dd></dl>'
