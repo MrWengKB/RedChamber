@@ -425,6 +425,10 @@ NEXT_POEM = {
 }
 
 
+# 聯句：每行以「人名：」開頭，篇頁在句前用小字標出
+LIANJU = ("蘆雪廣即景聯句", "中秋夜大觀園即景聯句三十五韻")
+
+
 def longest(text):
     """最長一句（含標點）的字數，供樣式表在窄螢幕縮小字號；介於 8 與 14 之間。"""
     return max(8, min(14, max((len(c) for c in CLAUSE.findall(text)), default=8)))
@@ -432,6 +436,15 @@ def longest(text):
 
 def verse_html(it):
     """篇頁正文：詩詞曲聯每句一行；夾敘夾議的行與賦、誄依原段落。"""
+    if it["title"] in LIANJU:
+        ps, last = [], None
+        for line in it["text"].split("\n"):
+            who, verse = line.split("：", 1)
+            for x in CLAUSE.findall(verse):
+                label, last = (who if who != last else ""), who
+                ps.append(f'<p><span class="who">{label}</span>{html.escape(x)}</p>')
+        n = longest("\n".join(it["text"].split("："))) + 3
+        return f'<div class="verse lian" style="--n:{n}">' + "".join(ps) + "</div>"
     out = []
     for line in it["text"].split("\n"):
         if PROSE.search(it["title"]) or re.search("道|「", line):

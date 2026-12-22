@@ -307,6 +307,7 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .text p.verse, .text div.verse { font-size: min(1em, calc(78vw / var(--n, 8))); }
 .text div.center.verse { text-align: center; }
 .text .verse p { margin: 0 0 .25em; }
+.text .lian .who { display: inline-block; width: 3.6em; font-size: .65em; font-weight: 400; color: var(--muted); }
 .text .verse p.gap, .text p.verse.gap { margin-top: 1.9em; }
 @media (max-width: 640px) {
   .text .verse .ind { display: none; }
