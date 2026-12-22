@@ -291,3 +291,18 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 
 /* 「曰」用 Shippori Mincho，以免與「日」混淆 */
 .yue { font-family: "Shippori Mincho", var(--serif); }
+
+/* 詩詞聯賦 */
+.text.shici { text-align: left; }
+.shici .meta { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; margin: -1.2rem 0 1.8rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); font-size: 20px; }
+.shici .meta dt { color: var(--muted); }
+.shici .meta dd { margin: 0; }
+.shici-index h2 { font-size: 20px; color: var(--muted); border-bottom: 1px solid var(--rule); margin: 2rem 0 .6rem; }
+.shici-index h2 a { text-decoration: none; }
+.shici-index ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: .2rem 1rem; font-size: 21px; text-align: left; }
+.shici-index li a { display: block; text-decoration: none; padding: .2rem .3rem; }
+.shici-index li a:hover { background: rgba(200, 170, 120, .12); }
+@media (max-width: 640px) {
+  .text.shici { font-size: 24px; }
+  .shici .meta { font-size: 17px; }
+}

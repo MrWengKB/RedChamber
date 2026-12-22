@@ -15,7 +15,9 @@ SRC = ROOT / "source"
 GA_ID = "G-LVJJ4GY9FC"
 # 靜態資源版本號（內容雜湊），避免瀏覽器快取舊樣式
 import hashlib
-ASSET_V = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("style.css", "js/main.js", "scripts/build.py"))).hexdigest()[:8]
+sys.dont_write_bytecode = True
+import shici
+ASSET_V = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("style.css", "js/main.js", "scripts/build.py", "scripts/shici.py", "scripts/shici.txt"))).hexdigest()[:8]
 
 CN_NUM = "一二三四五六七八九"
 
@@ -195,6 +197,12 @@ def strip_header(wt):
     return wt, re.sub(r"'''", "", section).strip()
 
 
+def zh_variant(m):
+    """-{zh:餘;zh-hant:餘;zh-hans:馀;}- 之類取繁體；其餘原樣取出。"""
+    hant = re.search(r"zh-hant:([^;]*)", m.group(1))
+    return hant.group(1) if hant else m.group(1)
+
+
 def convert(wt, footnotes, chapter_title=None):
     OPEN["eds"] = None
     wt = re.sub(r"==\s*注[释釋]\s*==", "", wt)
@@ -202,7 +210,7 @@ def convert(wt, footnotes, chapter_title=None):
     wt = re.sub(r"\{\{Footer\}\}", "", wt)
     wt = re.sub(r'<font style="display:none">.*?</font>', "", wt, flags=re.S)
     wt = re.sub(r"<!--.*?-->", "", wt, flags=re.S)
-    wt = re.sub(r"-\{(.*?)\}-", r"\1", wt)                      # 繁簡轉換標記
+    wt = re.sub(r"-\{(.*?)\}-", zh_variant, wt)                  # 繁簡轉換標記
     wt = re.sub(r"\[\[(?:File|Image|文件)(?::|%3A)[^\]]*\]\]", "", wt)  # 掃描頁連結
     wt = re.sub(r"<poem[^>]*>", "<poem>", wt)
     wt = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", wt)
@@ -404,6 +412,49 @@ def pager(prev, nxt, prefix):
     return f'<nav class="pager">{a}<span class="mid"><a href="{prefix}index.html" class="toc-open">目錄 ▾</a><!--CTRL--></span>{b}</nav>'
 
 
+def build_shici(chapters):
+    """詩詞聯賦目錄（shici.html）及各篇頁面（shici/）。"""
+    items = shici.load(ROOT)
+    titles = {i: t for i, _, t in chapters}
+    out = ROOT / "shici"
+    out.mkdir(exist_ok=True)
+    for old in out.glob("*.html"):
+        old.unlink()
+
+    def nav(prev, nxt, prefix):
+        a = f'<a href="{prev[0]}">← {prev[1]}</a>' if prev else "<span></span>"
+        b = f'<a href="{nxt[0]}">{nxt[1]} →</a>' if nxt else "<span></span>"
+        return f'<nav class="pager">{a}<span class="mid"><a href="{prefix}shici.html">詩詞聯賦目錄</a></span>{b}</nav>'
+
+    for k, it in enumerate(items):
+        n, title = it["chapter"], html.escape(it["title"])
+        prev = (f"{k:03d}.html", "上一篇") if k else None
+        nxt = (f"{k+2:03d}.html", "下一篇") if k + 1 < len(items) else None
+        lines = "".join(f"<p>{html.escape(x)}</p>" for x in it["text"].split("\n"))
+        body = (f'<article class="text shici"><h1>{title}</h1>'
+                f'<dl class="meta"><dt>作者</dt><dd>{html.escape(it["author"])}</dd>'
+                f'<dt>出處</dt><dd><a href="../chapters/{n:02d}.html">第{cn(n)}回　{titles[n]}</a></dd></dl>'
+                f'{lines}</article>{nav(prev, nxt, "../")}')
+        (out / f"{k+1:03d}.html").write_text(
+            page(f"{title}｜詩詞聯賦｜脂硯齋重評石頭記", body, prefix="../", with_toggles=False,
+                 topnav=nav(prev, nxt, "../"), desc=f"{it['title']}　{it['author']}　第{cn(n)}回"),
+            encoding="utf-8")
+
+    groups = {}
+    for k, it in enumerate(items):
+        groups.setdefault(it["chapter"], []).append(
+            f'<li><a href="shici/{k+1:03d}.html">{html.escape(it["title"])}</a></li>')
+    index = "".join(
+        f'<h2><a href="chapters/{n:02d}.html">第{cn(n)}回</a></h2><ul>{"".join(li)}</ul>'
+        for n, li in groups.items())
+    top = ('<nav class="pager"><a href="index.html">← 首頁</a><span class="mid">'
+           '<a href="index.html" class="toc-open">目錄 ▾</a></span><span></span></nav>')
+    body = f'<article class="text shici-index"><h1>詩詞聯賦</h1>{index}</article>'
+    (ROOT / "shici.html").write_text(
+        page("詩詞聯賦｜脂硯齋重評石頭記", body, with_toggles=False, topnav=top,
+             desc="脂硯齋重評石頭記 詩詞聯賦目錄"), encoding="utf-8")
+
+
 def main():
     chapters = []
     # 序
@@ -477,8 +528,11 @@ def main():
         for i, hui, t in appx
     )
 
+    build_shici(chapters)
+
     # 目錄彈窗資料
-    toc_data = [["index.html", "首頁", ""], ["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""]]
+    toc_data = [["index.html", "首頁", ""], ["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""],
+                ["shici.html", "詩詞聯賦", ""]]
     toc_data += [[f"chapters/{i:02d}.html", hui, t] for i, hui, t in chapters]
     toc_data += [["appendix", "附錄　程甲本後四十回", ""]]
     toc_data += [[f"appendix/{i}.html", hui, t] for i, hui, t in appx]
@@ -502,7 +556,7 @@ def main():
 <ul class="legend">{legend}</ul>
 </section>
 <nav class="toc">
-<ul class="front"><li><a href="xu.html">戚蓼生序</a></li><li><a href="fanli.html">凡例</a></li></ul>
+<ul class="front"><li><a href="xu.html">戚蓼生序</a></li><li><a href="fanli.html">凡例</a></li><li><a href="shici.html">詩詞聯賦</a></li></ul>
 <ol class="chapters">{toc}</ol>
 <h2 class="appx-h">附錄　程甲本後四十回</h2>
 <p class="appx-note">後四十回無脂批。文本據維基文庫《紅樓夢》匯校本（後四十回以程甲本為底本）。</p>
