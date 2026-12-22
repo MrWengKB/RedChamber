@@ -123,9 +123,7 @@ def load(root):
             cache[n] = ("\n".join(p.paras), "\n".join(x.strip(" 　\n") for x in p.notes))
         body, notes = cache[n]
         note = author.startswith("批書人")
-        if full:
-            text, pos = full.replace("/", "\n"), -1
-        elif note:
+        if note:
             # 批語按句分行
             text = re.sub(r"([。！？])[ 　]*(?=[^\n」』])", "\\1\n", cut(notes, start, end))
             text = re.sub(r"\n[ 　\n]+", "\n", text)
@@ -134,6 +132,8 @@ def load(root):
         else:
             text = cut(body, start, end)
             pos = body.find(text)
+        if full:  # 只收詩句：以手錄文字取代截取結果，次序仍按起句位置
+            text = full.replace("/", "\n")
         items.append({"chapter": n, "title": title, "author": author, "text": text, "pos": pos})
     items.sort(key=lambda x: (x["chapter"], x["pos"]))
     return items
