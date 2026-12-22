@@ -421,6 +421,12 @@ def build_shici(chapters):
     for old in out.glob("*.html"):
         old.unlink()
 
+    def src(n):
+        return f"chapters/{n:02d}.html" if n else "fanli.html"
+
+    def label(n):
+        return f"第{cn(n)}回" if n else "凡例"
+
     def nav(prev, nxt, prefix):
         a = f'<a href="{prev[0]}">← {prev[1]}</a>' if prev else "<span></span>"
         b = f'<a href="{nxt[0]}">{nxt[1]} →</a>' if nxt else "<span></span>"
@@ -433,11 +439,11 @@ def build_shici(chapters):
         lines = "".join(f"<p>{html.escape(x)}</p>" for x in it["text"].split("\n"))
         body = (f'<article class="text shici"><h1>{title}</h1>'
                 f'<dl class="meta"><dt>作者</dt><dd>{html.escape(it["author"])}</dd>'
-                f'<dt>出處</dt><dd><a href="../chapters/{n:02d}.html">第{cn(n)}回　{titles[n]}</a></dd></dl>'
+                f'<dt>出處</dt><dd><a href="../{src(n)}">{label(n)}{"　" + titles[n] if n else ""}</a></dd></dl>'
                 f'{lines}</article>{nav(prev, nxt, "../")}')
         (out / f"{k+1:03d}.html").write_text(
             page(f"{title}｜詩詞聯賦｜脂硯齋重評石頭記", body, prefix="../", with_toggles=False,
-                 topnav=nav(prev, nxt, "../"), desc=f"{it['title']}　{it['author']}　第{cn(n)}回"),
+                 topnav=nav(prev, nxt, "../"), desc=f"{it['title']}　{it['author']}　{label(n)}"),
             encoding="utf-8")
 
     groups = {}
@@ -445,7 +451,7 @@ def build_shici(chapters):
         groups.setdefault(it["chapter"], []).append(
             f'<li><a href="shici/{k+1:03d}.html">{html.escape(it["title"])}</a></li>')
     index = "".join(
-        f'<h2><a href="chapters/{n:02d}.html">第{cn(n)}回</a></h2><ul>{"".join(li)}</ul>'
+        f'<h2><a href="{src(n)}">{label(n)}</a></h2><ul>{"".join(li)}</ul>'
         for n, li in groups.items())
     top = ('<nav class="pager"><a href="index.html">← 首頁</a><span class="mid">'
            '<a href="index.html" class="toc-open">目錄 ▾</a></span><span></span></nav>')

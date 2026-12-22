@@ -13,4 +13,4 @@ python3 scripts/fetch.py   # 下載維基文庫原始碼到 source/
 python3 scripts/build.py   # 生成 index.html、xu.html、fanli.html、chapters/、appendix/
 ```
 
-詩詞聯賦頁面（`shici.html`、`shici/`）由同一腳本依 `scripts/shici.txt` 從各回正文截取生成，目前收第一至六十三回。
+詩詞聯賦頁面（`shici.html`、`shici/`）由同一腳本依 `scripts/shici.txt` 從凡例及各回頁面截取生成，收前八十回的正文詩詞聯賦及批語詩（作者標為「批書人」）。
