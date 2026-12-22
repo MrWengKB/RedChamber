@@ -17,7 +17,7 @@ GA_ID = "G-LVJJ4GY9FC"
 import hashlib
 sys.dont_write_bytecode = True
 import shici
-ASSET_V = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("style.css", "js/main.js", "scripts/build.py", "scripts/shici.py", "scripts/shici.txt", "source/about.html"))).hexdigest()[:8]
+ASSET_V = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("style.css", "js/main.js", "scripts/build.py", "scripts/shici.py", "scripts/shici.txt", "source/about.html", "source/caoxueqin.html"))).hexdigest()[:8]
 
 CN_NUM = "一二三四五六七八九"
 
@@ -553,9 +553,9 @@ def build_shici(chapters):
              desc="脂硯齋重評石頭記 詩詞聯賦目錄"), encoding="utf-8")
 
 
-def build_about():
-    """關於《紅樓夢》（about.html），內容由 scripts/about.py 從維基百科截取。"""
-    src = (SRC / "about.html").read_text(encoding="utf-8")
+def build_wiki(name, heading, article, kept, note, desc):
+    """內容由 scripts/about.py 從維基百科截取的介紹頁（source/<name> → <name>）。"""
+    src = (SRC / name).read_text(encoding="utf-8")
     rev = re.match(r"<!-- revision (\d+) -->\n", src)
     content = src[rev.end():]
     heads = []
@@ -569,16 +569,23 @@ def build_about():
     intro, sep, rest = content.partition("<h2 ")  # 章節目錄放在導言之後
     top = ('<nav class="pager"><a href="index.html">← 首頁</a><span class="mid">'
            '<a href="index.html" class="toc-open">目錄 ▾</a></span><span></span></nav>')
-    body = (f'<article class="text about"><h1>關於《紅樓夢》</h1>'
+    body = (f'<article class="text about"><h1>{heading}</h1>'
             f'{intro}<nav class="about-toc" aria-label="本頁章節"><ul>{index}</ul></nav>{sep}{rest}</article>')
     # 本頁除所據之維基百科條目外不加任何外鏈，故另用頁尾
-    foot = ('<p>本頁內容取自<a href="https://zh.wikipedia.org/wiki/%E7%BA%A2%E6%A5%BC%E6%A2%A6">維基百科「紅樓夢」條目</a>'
+    foot = (f'<p>本頁內容取自<a href="https://zh.wikipedia.org/wiki/{article[1]}">維基百科「{article[0]}」條目</a>'
             f'（修訂版本 {rev.group(1)}），依創用 CC「姓名標示－相同方式分享 4.0」（CC BY-SA 4.0）授權使用。</p>\n'
-            '<p>改動：只收導言及「作者」至「版本」各節；以繁體字顯示；刪去圖片、資訊框、腳註、維護提示及原有連結。</p>\n'
+            f'<p>改動：只收導言及{kept}各節；{note}以繁體字顯示；刪去圖片、資訊框、腳註、維護提示及原有連結。</p>\n'
             '<p>「怡紅快綠」背景圖及閒章由站長指引 ChatGPT 生成。題圖取自維基文庫，字為胡適所題。</p>')
-    (ROOT / "about.html").write_text(
-        page("關於《紅樓夢》｜脂硯齋重評石頭記", body, with_toggles=False, topnav=top, foot=foot,
-             desc="關於《紅樓夢》：作者、主題思想、成書過程、故事情節、人物、藝術特點與版本"), encoding="utf-8")
+    (ROOT / name).write_text(
+        page(f"{heading}｜脂硯齋重評石頭記", body, with_toggles=False, topnav=top, foot=foot, desc=desc),
+        encoding="utf-8")
+
+
+def build_about():
+    build_wiki("about.html", "關於《紅樓夢》", ("紅樓夢", "%E7%BA%A2%E6%A5%BC%E6%A2%A6"), "「作者」至「版本」", "",
+               "關於《紅樓夢》：作者、主題思想、成書過程、故事情節、人物、藝術特點與版本")
+    build_wiki("caoxueqin.html", "曹雪芹", ("曹雪芹", "%E6%9B%B9%E9%9B%AA%E8%8A%B9"), "「家世」至「遺物」",
+               "「《紅樓夢》」一節改為本站頁面連結；", "曹雪芹：家世、名號、生平、文學、工藝與手藝、繪畫、思想個性與遺物")
 
 
 def main():
@@ -659,7 +666,8 @@ def main():
 
     # 目錄彈窗資料
     toc_data = [["index.html", "首頁", ""], ["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""],
-                ["shici.html", "詩詞聯賦", ""], ["about.html", "關於《紅樓夢》", ""]]
+                ["shici.html", "詩詞聯賦", ""], ["about.html", "關於《紅樓夢》", ""],
+                ["caoxueqin.html", "曹雪芹", ""]]
     toc_data += [[f"chapters/{i:02d}.html", hui, t] for i, hui, t in chapters]
     toc_data += [["appendix", "附錄　程甲本後四十回", ""]]
     toc_data += [[f"appendix/{i}.html", hui, t] for i, hui, t in appx]
@@ -683,7 +691,7 @@ def main():
 <ul class="legend">{legend}</ul>
 </section>
 <nav class="toc">
-<ul class="front"><li><a href="xu.html">戚蓼生序</a></li><li><a href="fanli.html">凡例</a></li><li><a href="shici.html">詩詞聯賦</a></li><li><a href="about.html">關於《紅樓夢》</a></li></ul>
+<ul class="front"><li><a href="xu.html">戚蓼生序</a></li><li><a href="fanli.html">凡例</a></li><li><a href="shici.html">詩詞聯賦</a></li><li><a href="about.html">關於《紅樓夢》</a></li><li><a href="caoxueqin.html">曹雪芹</a></li></ul>
 <ol class="chapters">{toc}</ol>
 <h2 class="appx-h">附錄　程甲本後四十回</h2>
 <p class="appx-note">後四十回無脂批。文本據維基文庫《紅樓夢》匯校本（後四十回以程甲本為底本）。</p>
