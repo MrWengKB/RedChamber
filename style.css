@@ -180,7 +180,7 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .sw.ed-other { background: var(--ed-other); }
 
 .toc ul, .toc ol { list-style: none; padding: 0; margin: 0; }
-.toc .front { display: flex; gap: 2rem; justify-content: center; font-size: 22px; margin: 2rem 0 1.5rem; }
+.toc .front { display: flex; flex-wrap: wrap; gap: 0 2rem; justify-content: center; font-size: 22px; margin: 2rem 0 1.5rem; }
 .toc .chapters { border-top: 1px solid var(--rule); }
 .toc .chapters li { border-bottom: 1px solid var(--rule); }
 .toc a { text-decoration: none; display: flex; gap: 1.2rem; padding: .55rem .3rem; font-size: 21px; }
@@ -313,4 +313,27 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
   .text .verse .ind { display: none; }
   .text.shici { font-size: 24px; }
   .shici .meta { font-size: 17px; }
+}
+
+/* 關於《紅樓夢》 */
+.about h2 { font-size: 1.15em; margin: 2em 0 .6em; padding-bottom: .2em; border-bottom: 1px solid var(--rule); text-align: left; }
+.about h3 { font-size: 1em; margin: 1.6em 0 .4em; text-align: left; }
+.about h4 { font-size: 1em; font-weight: 700; color: var(--muted); margin: 1.2em 0 .4em; text-align: left; }
+.about h2, .about h3, .about h4 { scroll-margin-top: 4rem; }
+.about ul { padding-left: 1.2em; margin: 0 0 .8em; }
+.about li { margin: 0 0 .4em; }
+.about table { width: 100%; border-collapse: collapse; margin: 0 0 .8em; font-size: .7em; line-height: 1.6; text-align: left; }
+.about td { border: 1px solid var(--rule); padding: .3em .4em; vertical-align: top; }
+.about .about-toc { font-size: 20px; font-weight: 400; line-height: 1.6; border-block: 1px solid var(--rule); padding: .6rem 0; margin: 1.5em 0; }
+.about .about-toc ul { list-style: none; padding: 0; margin: 0; }
+.about .about-toc li { margin: 0; }
+.about .about-toc .lv3 { padding-left: 1.5em; }
+.about .about-toc .lv4 { padding-left: 3em; }
+.about .about-toc a { text-decoration: none; }
+@media (max-width: 640px) {
+  .text.about { font-size: 24px; }
+  .about .about-toc { font-size: 17px; }
+  .about table, .about tbody, .about tr { display: block; }
+  .about tr { border-top: 1px solid var(--rule); }
+  .about td { display: block; border: 0; padding: .15em 0; }
 }
