@@ -665,9 +665,9 @@ def main():
     build_about()
 
     # 目錄彈窗資料
-    toc_data = [["index.html", "首頁", ""], ["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""],
-                ["shici.html", "詩詞聯賦", ""], ["about.html", "關於《紅樓夢》", ""],
-                ["caoxueqin.html", "曹雪芹", ""]]
+    # 附加頁面（非正文），與序、凡例、各回分開排列
+    extras = [["shici.html", "詩詞聯賦"], ["about.html", "關於《紅樓夢》"], ["caoxueqin.html", "曹雪芹"]]
+    toc_data = [["index.html", "首頁", ""], ["extras", extras], ["xu.html", "戚蓼生序", ""], ["fanli.html", "凡例", ""]]
     toc_data += [[f"chapters/{i:02d}.html", hui, t] for i, hui, t in chapters]
     toc_data += [["appendix", "附錄　程甲本後四十回", ""]]
     toc_data += [[f"appendix/{i}.html", hui, t] for i, hui, t in appx]
@@ -683,6 +683,7 @@ def main():
         f'<li><a href="chapters/{i:02d}.html"><span class="hui">{hui}</span><span class="ht">{couplet(t)}</span></a></li>'
         for i, hui, t in chapters
     )
+    extra_links = "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in extras)
     body = f"""<section class="intro">
 <h1><img class="title-img" src="img/title.svg" alt="脂硯齋重評石頭記"></h1>
 <p class="byline">曹雪芹　著　·　脂硯齋　評</p>
@@ -690,9 +691,9 @@ def main():
 <p>正文以黑色顯示；各本批語以不同顏色區分，可於每頁上方開關。批語前以方頭括號標明位置：【眉】眉批、【側】側批、【夾】雙行夾批、【回前】回前總批、【回末】回末總批、【批】位置未詳。</p>
 <ul class="legend">{legend}</ul>
 </section>
+<nav class="extras" aria-label="附加頁面"><ul>{extra_links}</ul></nav>
 <nav class="toc">
-<ul class="front"><li><a href="xu.html">戚蓼生序</a></li><li><a href="fanli.html">凡例</a></li><li><a href="shici.html">詩詞聯賦</a></li><li><a href="about.html">關於《紅樓夢》</a></li><li><a href="caoxueqin.html">曹雪芹</a></li></ul>
-<ol class="chapters">{toc}</ol>
+<ol class="chapters"><li><a href="xu.html"><span class="hui">戚蓼生序</span></a></li><li><a href="fanli.html"><span class="hui">凡例</span></a></li>{toc}</ol>
 <h2 class="appx-h">附錄　程甲本後四十回</h2>
 <p class="appx-note">後四十回無脂批。文本據維基文庫《紅樓夢》匯校本（後四十回以程甲本為底本）。</p>
 <ol class="chapters">{appx_toc}</ol>

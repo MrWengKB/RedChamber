@@ -180,7 +180,14 @@ body.hide-note .note, body.hide-note .fn, body.hide-note .note-block { display: 
 .sw.ed-other { background: var(--ed-other); }
 
 .toc ul, .toc ol { list-style: none; padding: 0; margin: 0; }
-.toc .front { display: flex; flex-wrap: wrap; gap: 0 2rem; justify-content: center; font-size: 22px; margin: 2rem 0 1.5rem; }
+.extras { margin: 1.8rem 0 2.4rem; }
+.extras ul, .toc-list .toc-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.extras ul { list-style: none; padding: 0; margin: 0; }
+.extras a, .toc-list .toc-extras a { display: block; font-size: 16px; line-height: 1.5; padding: .2em .6em; border: 1px solid var(--rule); border-radius: 2em; color: var(--muted); text-decoration: none; }
+.extras a:hover { background: rgba(200, 170, 120, .12); }
+.toc-list .toc-extras { gap: .3rem; padding: .6rem .4rem .8rem; border-bottom: 1px solid var(--rule); }
+.toc-list .toc-extras a { font-size: 14px; }
+.toc-list .toc-extras a.cur { background: #efe3cc; color: var(--ink); }
 .toc .chapters { border-top: 1px solid var(--rule); }
 .toc .chapters li { border-bottom: 1px solid var(--rule); }
 .toc a { text-decoration: none; display: flex; gap: 1.2rem; padding: .55rem .3rem; font-size: 21px; }

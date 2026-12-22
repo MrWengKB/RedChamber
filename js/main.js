@@ -59,6 +59,13 @@
     var html = '<div class="toc-panel"><div class="toc-head"><span>目錄</span>' +
       '<button type="button" class="toc-close" aria-label="關閉">×</button></div><ol class="toc-list">';
     window.TOC.forEach(function (it) {
+      if (it[0] === 'extras') {
+        html += '<li class="toc-extras">' + it[1].map(function (x) {
+          var on = here.slice(-x[0].length) === x[0] ? ' class="cur"' : '';
+          return '<a' + on + ' href="' + root + x[0] + '">' + x[1] + '</a>';
+        }).join('') + '</li>';
+        return;
+      }
       if (it[0] === 'appendix') {
         html += '<li class="toc-sec">' + it[1] + '</li>';
         return;
